@@ -232,6 +232,9 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                           products = SampleProducts.nearby;
                         }
 
+                        // Filter out products outside delivery radius (e.g. 4.0 km)
+                        products = products.where((p) => p.distance <= 4.0).toList();
+
                         // Filter by category if needed
                         final catName = categories[_activeCat].split(' ')[1];
                         if (catName != 'All') {

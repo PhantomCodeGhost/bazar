@@ -29,7 +29,16 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(width: 6),
             Text(lang.t('profile'), style: AppTheme.bodyLG.copyWith(fontWeight: FontWeight.w600)),
             const Spacer(),
-            Icon(LucideIcons.pencil, size: 16, color: AppColors.grey),
+            GestureDetector(
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text('Edit profile coming soon', style: TextStyle(color: AppColors.snackText)),
+                  backgroundColor: AppColors.snackBg,
+                  behavior: SnackBarBehavior.floating,
+                ));
+              },
+              child: Icon(LucideIcons.pencil, size: 16, color: AppColors.grey),
+            ),
           ]),
         ),
         Expanded(child: SingleChildScrollView(
@@ -80,8 +89,39 @@ class ProfileScreen extends StatelessWidget {
             // Account section
             Align(alignment: Alignment.centerLeft, child: Text(lang.t('account'), style: AppTheme.label)),
             const SizedBox(height: 8),
-            _menuItem(LucideIcons.package, lang.t('my_orders')), _menuItem(LucideIcons.heart, lang.t('saved_products')),
-            _menuItem(LucideIcons.mapPin, lang.t('addresses')), 
+            _menuItem(
+                auth.isRetailer ? LucideIcons.history : LucideIcons.package,
+                auth.isRetailer ? 'Transaction History' : lang.t('my_orders'),
+                onTap: () {
+                  if (auth.isRetailer) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text('Transaction history coming soon', style: TextStyle(color: AppColors.snackText)),
+                      backgroundColor: AppColors.snackBg,
+                      behavior: SnackBarBehavior.floating,
+                    ));
+                  } else {
+                    Navigator.pushNamed(context, '/order_tracking');
+                  }
+                }
+            ),
+            if (!auth.isRetailer)
+              _menuItem(LucideIcons.heart, lang.t('saved_products'), onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(lang.t('saved_coming_soon'), style: TextStyle(color: AppColors.snackText)),
+                  backgroundColor: AppColors.snackBg,
+                  behavior: SnackBarBehavior.floating,
+                ));
+              }),
+            _menuItem(LucideIcons.mapPin, lang.t('addresses'), onTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(lang.t('addresses_coming_soon'), style: TextStyle(color: AppColors.snackText)),
+                backgroundColor: AppColors.snackBg,
+                behavior: SnackBarBehavior.floating,
+              ));
+            }),
+            if (auth.isRetailer)
+              _menuItem(LucideIcons.qrCode, 'My Store QR Code', onTap: () => _showQRCodeDialog(context, auth)),
+
             Container(
               margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
               decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16),
@@ -119,13 +159,68 @@ class ProfileScreen extends StatelessWidget {
       border: Border.all(color: AppColors.border)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children));
 
-  Widget _menuItem(IconData iconData, String label) => Container(
-    margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AppColors.border)),
-    child: Row(children: [
-      Icon(iconData, size: 16), const SizedBox(width: 10),
-      Expanded(child: Text(label, style: AppTheme.bodyMD)),
-      Icon(LucideIcons.chevronRight, size: 16, color: AppColors.greyDim),
-    ]));
+  Widget _menuItem(IconData iconData, String label, {VoidCallback? onTap}) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border)),
+      child: Row(children: [
+        Icon(iconData, size: 16), const SizedBox(width: 10),
+        Expanded(child: Text(label, style: AppTheme.bodyMD)),
+        Icon(LucideIcons.chevronRight, size: 16, color: AppColors.greyDim),
+      ]),
+    ),
+  );
+
+  void _showQRCodeDialog(BuildContext context, AuthProvider auth) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: AppColors.cardHi,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Store QR Code', style: AppTheme.headingSM),
+              const SizedBox(height: 8),
+              Text('Scan to pay at ${auth.location}', textAlign: TextAlign.center, style: AppTheme.bodySM.copyWith(color: AppColors.grey)),
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(LucideIcons.qrCode, size: 160, color: Colors.black),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('UPI ID: ', style: AppTheme.bodySM.copyWith(color: AppColors.grey)),
+                  Text('ramesh.farm@upi', style: AppTheme.bodyMD.copyWith(fontWeight: FontWeight.w600, color: AppColors.green)),
+                ],
+              ),
+              const SizedBox(height: 24),
+              PrimaryButton(
+                icon: LucideIcons.download,
+                label: 'Save QR Code',
+                onTap: () {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text('QR Code saved to gallery', style: TextStyle(color: AppColors.snackText)),
+                    backgroundColor: AppColors.snackBg,
+                    behavior: SnackBarBehavior.floating,
+                  ));
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

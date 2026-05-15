@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
-import '../../providers/cart_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../widgets/primary_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -82,14 +81,7 @@ class OrderSuccessScreen extends StatelessWidget {
                 label: lang.t('track_order'),
                 fontSize: 12,
                 onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text(lang.t('tracking_coming_soon'),
-                        style: TextStyle(color: AppColors.snackText)),
-                    backgroundColor: AppColors.snackBg,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                  ));
+                  Navigator.pushNamed(context, '/order_tracking');
                 },
               ),
               const SizedBox(height: 8),

@@ -4,10 +4,11 @@ import '../../theme/app_theme.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/toggle_row.dart';
-import '../../widgets/badge_widget.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../../providers/language_provider.dart';
+import '../../models/product.dart';
+import '../../widgets/product_card.dart';
 
 class RetailerDashboard extends StatefulWidget {
   const RetailerDashboard({super.key});
@@ -17,6 +18,14 @@ class RetailerDashboard extends StatefulWidget {
 
 class _RetailerDashboardState extends State<RetailerDashboard> {
   bool _storeOnline = true;
+  List<Product> _myProducts = [];
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize with a subset of products for the retailer
+    _myProducts = List.from(SampleProducts.searchResults.take(4));
+  }
 
   void _onNav(int i) {
     switch (i) {
@@ -153,13 +162,50 @@ class _RetailerDashboardState extends State<RetailerDashboard> {
             ]),
             const SizedBox(height: 12),
 
-            // Recent orders
-            Text(lang.t('recent_orders'), style: AppTheme.label),
+            // My Products
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('My Products', style: AppTheme.label),
+                Text('${_myProducts.length} items', style: AppTheme.tiny.copyWith(color: AppColors.grey)),
+              ],
+            ),
             const SizedBox(height: 8),
-            _orderCard('#BO-0481', lang.t('pending_tab'), AppColors.amber,
-                '3 items · ₹145 · Priya S.'),
-            _orderCard('#BO-0479', lang.t('done_tab'), AppColors.green,
-                '1 item · ₹80 · Suresh K.'),
+            if (_myProducts.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: Center(
+                  child: Text('No products added yet', style: AppTheme.bodySM.copyWith(color: AppColors.grey)),
+                ),
+              )
+            else
+              ..._myProducts.map((p) => Dismissible(
+                key: Key(p.id),
+                direction: DismissDirection.endToStart,
+                background: Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.only(right: 20),
+                  decoration: BoxDecoration(
+                    color: AppColors.red.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.red.withValues(alpha: 0.3)),
+                  ),
+                  alignment: Alignment.centerRight,
+                  child: const Icon(LucideIcons.trash2, color: AppColors.red),
+                ),
+                onDismissed: (dir) {
+                  setState(() => _myProducts.removeWhere((item) => item.id == p.id));
+                  _snack('${p.name} removed');
+                },
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: ProductCard(
+                    product: p,
+                    showRating: true,
+                    onTap: () => Navigator.pushNamed(context, '/add_product'),
+                  ),
+                ),
+              )),
             const SizedBox(height: 16),
           ]),
         )),
@@ -202,21 +248,4 @@ class _RetailerDashboardState extends State<RetailerDashboard> {
       ),
     );
 
-  Widget _orderCard(String id, String status, Color color, String meta) =>
-    Container(
-      margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.card, borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(id,
-              style: AppTheme.bodySM.copyWith(color: AppColors.white, fontWeight: FontWeight.w600))),
-          StatusBadge(label: status, color: color),
-        ]),
-        const SizedBox(height: 6),
-        Text(meta, style: AppTheme.bodyXS),
-      ]),
-    );
 }

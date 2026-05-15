@@ -4,9 +4,11 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../models/product.dart';
 import '../../providers/cart_provider.dart';
+import '../../providers/language_provider.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/category_chip.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class SearchResultsScreen extends StatefulWidget {
   const SearchResultsScreen({super.key});
@@ -27,6 +29,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
   @override
   Widget build(BuildContext context) {
     final cart = context.read<CartProvider>();
+    final lang = context.watch<LanguageProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -40,46 +43,63 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: Text('‹',
-                        style: AppTheme.headingSM
-                            .copyWith(color: AppColors.grey, fontSize: 22)),
+                    child: Icon(LucideIcons.chevronLeft,
+                        color: AppColors.grey, size: 24),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 7),
+                          horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: AppColors.cardHi,
                         borderRadius: BorderRadius.circular(12),
                         border:
                             Border.all(color: AppColors.greenAlpha(0.4)),
                       ),
-                      child: TextField(
-                        autofocus: true,
-                        style: AppTheme.bodyMD.copyWith(color: AppColors.white),
-                        decoration: InputDecoration(
-                          hintText: 'Search products...',
-                          hintStyle: AppTheme.bodyMD.copyWith(color: AppColors.grey),
-                          prefixIcon: Icon(Icons.search, size: 16, color: AppColors.green),
-                          suffixIcon: GestureDetector(
-                            onTap: () => Navigator.pop(context),
-                            child: Icon(Icons.close, size: 14, color: AppColors.greyDim),
+                      child: Row(
+                        children: [
+                          Icon(LucideIcons.search, size: 16, color: AppColors.green),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              autofocus: true,
+                              style: AppTheme.bodyMD.copyWith(color: AppColors.white),
+                              decoration: InputDecoration(
+                                hintText: lang.t('search_placeholder'),
+                                hintStyle: AppTheme.bodyMD.copyWith(color: AppColors.grey),
+                                isDense: true,
+                                contentPadding: EdgeInsets.zero,
+                                border: InputBorder.none,
+                              ),
+                              onChanged: (val) {
+                                // TODO: filter logic
+                              },
+                            ),
                           ),
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 0),
-                          border: InputBorder.none,
-                        ),
-                        onChanged: (val) {
-                          // TODO: filter logic
-                        },
+                          GestureDetector(
+                            onTap: () => Navigator.pop(context),
+                            child: Icon(LucideIcons.x, size: 16, color: AppColors.greyDim),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text('⊟',
-                      style:
-                          TextStyle(fontSize: 13, color: AppColors.green)),
+                  GestureDetector(
+                    onTap: () {
+                      // Filter panel
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.card,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Icon(LucideIcons.slidersHorizontal, size: 16, color: AppColors.green),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -120,7 +140,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           text: TextSpan(
                             style: AppTheme.bodyXS,
                             children: [
-                              const TextSpan(text: '12 results for '),
+                              TextSpan(text: '3 ${lang.t('results_for')} '),
                               TextSpan(
                                 text: '"tomatoes"',
                                 style: AppTheme.bodyXS
@@ -129,15 +149,17 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                             ],
                           ),
                         ),
-                        Text('Sort ↕',
+                        Text(lang.t('sort'),
                             style: AppTheme.tiny
                                 .copyWith(color: AppColors.green)),
                       ],
                     ),
                     const SizedBox(height: 10),
 
-                    // Results
-                    ...SampleProducts.searchResults.map((p) => ProductCard(
+                    // Results — filtered by delivery radius
+                    ...SampleProducts.searchResults
+                        .where((p) => p.distance <= 4.0)
+                        .map((p) => ProductCard(
                           product: p,
                           showRating: true,
                           onTap: () => Navigator.pushNamed(
@@ -146,7 +168,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                             cart.addProduct(p);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('${p.name} added to cart', style: TextStyle(color: AppColors.snackText)),
+                                content: Text('${p.name} ${lang.t('added_to_cart')}', style: TextStyle(color: AppColors.snackText)),
                                 backgroundColor: AppColors.snackBg,
                                 duration: const Duration(seconds: 1),
                                 behavior: SnackBarBehavior.floating,

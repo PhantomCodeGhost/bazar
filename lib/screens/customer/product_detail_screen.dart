@@ -9,8 +9,15 @@ import '../../widgets/badge_widget.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-class ProductDetailScreen extends StatelessWidget {
+class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({super.key});
+
+  @override
+  State<ProductDetailScreen> createState() => _ProductDetailScreenState();
+}
+
+class _ProductDetailScreenState extends State<ProductDetailScreen> {
+  bool _isLiked = false;
 
   void _snack(BuildContext context, String msg) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -46,7 +53,17 @@ class ProductDetailScreen extends StatelessWidget {
                 Text(lang.t('product_detail'),
                     style: AppTheme.bodyLG.copyWith(fontWeight: FontWeight.w600)),
                 const Spacer(),
-                Icon(LucideIcons.heart, size: 20, color: AppColors.grey),
+                GestureDetector(
+                  onTap: () {
+                    setState(() => _isLiked = !_isLiked);
+                    _snack(context, _isLiked ? 'Added to saved products' : 'Removed from saved products');
+                  },
+                  child: Icon(
+                    _isLiked ? LucideIcons.heart : LucideIcons.heart, // Ideally we would use a filled heart icon for active state
+                    size: 20,
+                    color: _isLiked ? AppColors.red : AppColors.grey,
+                  ),
+                ),
               ]),
             ),
 
@@ -122,9 +139,57 @@ class ProductDetailScreen extends StatelessWidget {
                         ]),
                       ]),
                       Divider(color: AppColors.border, height: 20),
+                      // Hyperlocal delivery badges
+                      Row(children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.greenAlpha(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.greenAlpha(0.3)),
+                          ),
+                          child: Row(children: [
+                            Icon(LucideIcons.mapPin, size: 10, color: AppColors.green),
+                            const SizedBox(width: 4),
+                            Text('2.3 km', style: AppTheme.tiny.copyWith(
+                              color: AppColors.green, fontWeight: FontWeight.w600, fontSize: 9)),
+                          ]),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.tealAlpha(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.tealAlpha(0.3)),
+                          ),
+                          child: Row(children: [
+                            Icon(LucideIcons.clock, size: 10, color: AppColors.teal),
+                            const SizedBox(width: 4),
+                            Text('~25 min', style: AppTheme.tiny.copyWith(
+                              color: AppColors.teal, fontWeight: FontWeight.w600, fontSize: 9)),
+                          ]),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.greenAlpha(0.08),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.greenAlpha(0.2)),
+                          ),
+                          child: Row(children: [
+                            Icon(LucideIcons.zap, size: 10, color: AppColors.green),
+                            const SizedBox(width: 4),
+                            Text('Nearby', style: AppTheme.tiny.copyWith(
+                              color: AppColors.green, fontWeight: FontWeight.w600, fontSize: 9)),
+                          ]),
+                        ),
+                      ]),
+                      const SizedBox(height: 10),
                       Row(children: [
                         Row(children: [
-                          const Icon(LucideIcons.car, size: 12),
+                          const Icon(LucideIcons.truck, size: 12),
                           const SizedBox(width: 4),
                           Text(lang.t('delivery_available'), style: AppTheme.bodyXS),
                         ]),

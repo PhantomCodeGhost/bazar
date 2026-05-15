@@ -18,6 +18,7 @@ import 'screens/customer/product_detail_screen.dart';
 import 'screens/customer/cart_screen.dart';
 import 'screens/customer/checkout_screen.dart';
 import 'screens/customer/order_success_screen.dart';
+import 'screens/customer/order_tracking_screen.dart';
 import 'screens/retailer/retailer_dashboard.dart';
 import 'screens/retailer/add_product_screen.dart';
 import 'screens/retailer/manage_orders_screen.dart';
@@ -79,6 +80,7 @@ class BazarOnlineApp extends StatelessWidget {
           '/cart':            (_) => const CartScreen(),
           '/checkout':        (_) => const CheckoutScreen(),
           '/order_success':   (_) => const OrderSuccessScreen(),
+          '/order_tracking':  (_) => const OrderTrackingScreen(),
           '/retailer_home':   (_) => const RetailerDashboard(),
           '/add_product':     (_) => const AddProductScreen(),
           '/manage_orders':   (_) => const ManageOrdersScreen(),

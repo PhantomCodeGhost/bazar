@@ -19,7 +19,7 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    final _tabs = ['${lang.t('all')} (8)', '${lang.t('pending_tab')} (3)', '${lang.t('accepted_tab')} (2)', '${lang.t('done_tab')} (3)'];
+    final tabs = ['${lang.t('all')} (8)', '${lang.t('pending_tab')} (3)', '${lang.t('accepted_tab')} (2)', '${lang.t('done_tab')} (3)'];
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -39,13 +39,13 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
-          child: Row(children: List.generate(_tabs.length, (i) => GestureDetector(
+          child: Row(children: List.generate(tabs.length, (i) => GestureDetector(
             onTap: () => setState(() => _tab = i),
             child: Container(
               padding: const EdgeInsets.only(bottom: 8, right: 16),
               decoration: BoxDecoration(border: Border(bottom: BorderSide(
                 color: i == _tab ? AppColors.green : Colors.transparent, width: 2))),
-              child: Text(_tabs[i], style: AppTheme.bodySM.copyWith(
+              child: Text(tabs[i], style: AppTheme.bodySM.copyWith(
                 color: i == _tab ? AppColors.green : AppColors.greyDim,
                 fontWeight: i == _tab ? FontWeight.w600 : FontWeight.w400)),
             ),

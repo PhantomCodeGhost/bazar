@@ -23,6 +23,19 @@ class ProductCard extends StatelessWidget {
     this.showRating = false,
   });
 
+  String get _etaLabel {
+    if (product.distance <= 1.0) return '~15 min';
+    if (product.distance <= 2.0) return '~25 min';
+    if (product.distance <= 3.0) return '~35 min';
+    return '~45 min';
+  }
+
+  String get _deliveryTag {
+    if (product.distance <= 1.0) return 'Fast Delivery';
+    if (product.distance <= 2.0) return 'Nearby';
+    return '';
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -80,11 +93,41 @@ class ProductCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    '📍 ${product.storeName} · ${product.distance} km${showRating ? ' · ⭐ ${product.rating}' : ''}',
-                    style: AppTheme.tiny.copyWith(fontSize: 9.5, color: AppColors.grey),
-                    overflow: TextOverflow.ellipsis,
+                  // Hyperlocal delivery info
+                  Row(
+                    children: [
+                      Text(
+                        '📍 ${product.distance} km · $_etaLabel',
+                        style: AppTheme.tiny.copyWith(fontSize: 9.5, color: AppColors.grey),
+                      ),
+                      if (_deliveryTag.isNotEmpty) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: AppColors.greenAlpha(0.1),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: AppColors.greenAlpha(0.3)),
+                          ),
+                          child: Text(
+                            _deliveryTag,
+                            style: AppTheme.tiny.copyWith(
+                              fontSize: 7, color: AppColors.green,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
+                  if (showRating) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      '${product.storeName} · ⭐ ${product.rating}',
+                      style: AppTheme.tiny.copyWith(fontSize: 9, color: AppColors.greyDim),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ],
               ),
             ),
