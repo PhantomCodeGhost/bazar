@@ -7,6 +7,8 @@ import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/language_provider.dart';
 import 'providers/theme_provider.dart';
+import 'providers/saved_products_provider.dart';
+import 'providers/product_provider.dart';
 
 import 'screens/splash_screen.dart';
 import 'screens/language_select_screen.dart';
@@ -19,9 +21,14 @@ import 'screens/customer/cart_screen.dart';
 import 'screens/customer/checkout_screen.dart';
 import 'screens/customer/order_success_screen.dart';
 import 'screens/customer/order_tracking_screen.dart';
+import 'screens/customer/addresses_screen.dart';
+import 'screens/customer/saved_products_screen.dart';
+import 'screens/customer/shop_detail_screen.dart';
+import 'models/shop.dart';
 import 'screens/retailer/retailer_dashboard.dart';
 import 'screens/retailer/add_product_screen.dart';
 import 'screens/retailer/manage_orders_screen.dart';
+import 'screens/retailer/transaction_history_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/empty_state_screen.dart';
@@ -33,8 +40,7 @@ import 'core/supabase_config.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Try to initialize Supabase only if keys are provided
+
   if (SupabaseConfig.supabaseUrl != 'YOUR_SUPABASE_URL_HERE') {
     await Supabase.initialize(
       url: SupabaseConfig.supabaseUrl,
@@ -61,38 +67,44 @@ class BazarOnlineApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => CartProvider()),
         ChangeNotifierProvider(create: (_) => LanguageProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => SavedProductsProvider()),
+        ChangeNotifierProvider(create: (_) => ProductProvider()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, theme, child) {
           return MaterialApp(
-        title: 'Bazar Online',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme,
-        initialRoute: '/',
-        routes: {
-          '/':                (_) => const SplashScreen(),
-          '/language':        (_) => const LanguageSelectScreen(),
-          '/role':            (_) => const RoleSelectScreen(),
-          '/login':           (_) => const LoginScreen(),
-          '/customer_home':   (_) => const CustomerHomeScreen(),
-          '/search':          (_) => const SearchResultsScreen(),
-          '/product_detail':  (_) => const ProductDetailScreen(),
-          '/cart':            (_) => const CartScreen(),
-          '/checkout':        (_) => const CheckoutScreen(),
-          '/order_success':   (_) => const OrderSuccessScreen(),
-          '/order_tracking':  (_) => const OrderTrackingScreen(),
-          '/retailer_home':   (_) => const RetailerDashboard(),
-          '/add_product':     (_) => const AddProductScreen(),
-          '/manage_orders':   (_) => const ManageOrdersScreen(),
-          '/notifications':   (_) => const NotificationsScreen(),
-          '/profile':         (_) => const ProfileScreen(),
-          '/empty':           (_) => const EmptyStateScreen(),
-          '/loading':         (_) => const LoadingScreen(),
-          '/error':           (_) => const ErrorStateScreen(),
+            title: 'Bazar Online',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.themeData,
+            initialRoute: '/',
+            routes: {
+              '/':                    (_) => const SplashScreen(),
+              '/language':            (_) => const LanguageSelectScreen(),
+              '/role':                (_) => const RoleSelectScreen(),
+              '/login':               (_) => const LoginScreen(),
+              '/customer_home':       (_) => const CustomerHomeScreen(),
+              '/search':              (_) => const SearchResultsScreen(),
+              '/product_detail':      (_) => const ProductDetailScreen(),
+              '/cart':                (_) => const CartScreen(),
+              '/checkout':            (_) => const CheckoutScreen(),
+              '/order_success':       (_) => const OrderSuccessScreen(),
+              '/order_tracking':      (_) => const OrderTrackingScreen(),
+              '/addresses':           (_) => const AddressesScreen(),
+              '/saved_products':      (_) => const SavedProductsScreen(),
+              '/shop_detail':         (context) => ShopDetailScreen(shop: ModalRoute.of(context)!.settings.arguments as Shop),
+              '/retailer_home':       (_) => const RetailerDashboard(),
+              '/add_product':         (_) => const AddProductScreen(),
+              '/manage_orders':       (_) => const ManageOrdersScreen(),
+              '/transaction_history': (_) => const TransactionHistoryScreen(),
+              '/notifications':       (_) => const NotificationsScreen(),
+              '/profile':             (_) => const ProfileScreen(),
+              '/empty':               (_) => const EmptyStateScreen(),
+              '/loading':             (_) => const LoadingScreen(),
+              '/error':               (_) => const ErrorStateScreen(),
+            },
+          );
         },
-      );
-    },
-    ),
-  );
-}
+      ),
+    );
+  }
 }

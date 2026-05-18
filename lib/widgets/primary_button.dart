@@ -16,7 +16,7 @@ class PrimaryButton extends StatelessWidget {
     this.onTap,
     this.isOutline = false,
     this.isRed = false,
-    this.fontSize = 13,
+    this.fontSize = 14,
     this.icon,
   });
 
@@ -44,7 +44,7 @@ class PrimaryButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(14),

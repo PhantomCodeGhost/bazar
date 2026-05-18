@@ -94,11 +94,12 @@ class ProductCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   // Hyperlocal delivery info
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         '📍 ${product.distance} km · $_etaLabel',
-                        style: AppTheme.tiny.copyWith(fontSize: 9.5, color: AppColors.grey),
+                        style: AppTheme.tiny.copyWith(fontSize: 10, color: AppColors.grey),
                       ),
                       if (_deliveryTag.isNotEmpty) ...[
                         const SizedBox(width: 6),
@@ -112,7 +113,7 @@ class ProductCard extends StatelessWidget {
                           child: Text(
                             _deliveryTag,
                             style: AppTheme.tiny.copyWith(
-                              fontSize: 7, color: AppColors.green,
+                              fontSize: 8, color: AppColors.green,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -137,23 +138,25 @@ class ProductCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 BadgeWidget(status: product.stockStatus),
-                const SizedBox(height: 6),
-                GestureDetector(
-                  onTap: onAddCart,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.green,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '+ Cart',
-                      style: AppTheme.tiny.copyWith(
-                        color: Colors.black, fontWeight: FontWeight.w600, fontSize: 9,
+                if (onAddCart != null) ...[
+                  const SizedBox(height: 6),
+                  GestureDetector(
+                    onTap: onAddCart,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.green,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '+ Cart',
+                        style: AppTheme.tiny.copyWith(
+                          color: Colors.black, fontWeight: FontWeight.w600, fontSize: 9,
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ],

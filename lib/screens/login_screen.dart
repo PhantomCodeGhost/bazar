@@ -22,43 +22,43 @@ class LoginScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 48),
+              const SizedBox(height: 64),
               // Logo
               Center(
                 child: Container(
-                  width: 56, height: 56,
+                  width: 64, height: 64,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.card,
-                    border: Border.all(color: AppColors.greenAlpha(0.3)),
+                    border: Border.all(color: AppColors.greenAlpha(0.3), width: 2),
                   ),
-                    child: Icon(LucideIcons.shoppingCart, size: 24, color: AppColors.green),
+                    child: Icon(LucideIcons.shoppingCart, size: 28, color: AppColors.green),
                 ),
               ),
-              const SizedBox(height: 20),
-              Text(lang.t('welcome_back'), style: AppTheme.headingLG),
-              const SizedBox(height: 4),
+              const SizedBox(height: 32),
+              Text(lang.t('welcome_back'), style: AppTheme.headingXL),
+              const SizedBox(height: 8),
               Text(lang.t('sign_in_to_account'),
-                  style: AppTheme.bodySM),
-              const SizedBox(height: 24),
+                  style: AppTheme.bodyMD.copyWith(color: AppColors.grey)),
+              const SizedBox(height: 32),
 
               // Mobile / Email field
               Text(lang.t('mobile_or_email'), style: AppTheme.label),
-              const SizedBox(height: 8),
-              const InputField(iconData: LucideIcons.smartphone, text: '+91 98765 43210'),
               const SizedBox(height: 10),
+              const InputField(iconData: LucideIcons.smartphone, text: '+91 98765 43210', isActive: true),
+              const SizedBox(height: 16),
 
               // Password field
               Text(lang.t('password'), style: AppTheme.label),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               const InputField(
                 iconData: LucideIcons.lock,
                 text: '••••••••',
-                isActive: true,
+                isActive: false,
                 isPassword: true,
                 trailing: Icon(LucideIcons.eye, size: 16, color: AppColors.green),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
@@ -72,15 +72,15 @@ class LoginScreen extends StatelessWidget {
                     );
                   },
                   child: Text(lang.t('forgot_password'),
-                      style: AppTheme.bodyXS.copyWith(color: AppColors.green)),
+                      style: AppTheme.bodySM.copyWith(color: AppColors.green, fontWeight: FontWeight.w600)),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 32),
 
               PrimaryButton(
                 icon: LucideIcons.key,
                 label: lang.t('login'),
-                fontSize: 12,
+                fontSize: 14,
                 onTap: () {
                   context.read<AuthProvider>().login();
                   final role = context.read<AuthProvider>().role;
@@ -90,12 +90,12 @@ class LoginScreen extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               PrimaryButton(
                 icon: LucideIcons.smartphone,
                 label: lang.t('login_with_otp'),
                 isOutline: true,
-                fontSize: 12,
+                fontSize: 14,
                 onTap: () {
                   context.read<AuthProvider>().login();
                   final role = context.read<AuthProvider>().role;
@@ -105,12 +105,13 @@ class LoginScreen extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
               Center(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(lang.t('new_here'), style: AppTheme.bodyXS),
+                    Text(lang.t('new_here'), style: AppTheme.bodySM),
+                    const SizedBox(width: 4),
                     GestureDetector(
                       onTap: () {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -123,8 +124,8 @@ class LoginScreen extends StatelessWidget {
                         );
                       },
                       child: Text(lang.t('create_account'),
-                          style: AppTheme.bodyXS
-                              .copyWith(color: AppColors.green)),
+                          style: AppTheme.bodySM
+                              .copyWith(color: AppColors.green, fontWeight: FontWeight.w600)),
                     ),
                   ],
                 ),

@@ -2,14 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
-import '../../models/product.dart';
 import '../../providers/auth_provider.dart';
-import '../../providers/cart_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../widgets/bottom_nav_bar.dart';
-import '../../widgets/product_card.dart';
-import '../../widgets/category_chip.dart';
-import '../../services/supabase_service.dart';
+import '../../models/shop.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
@@ -21,39 +17,20 @@ class CustomerHomeScreen extends StatefulWidget {
 
 class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   final int _navIndex = 0;
-  int _activeCat = 0;
-
-  final categories = const [
-    '🥬 All', '🌾 Grains', '🍎 Fruits', '🥛 Dairy', '🧅 Pulses', '🌿 Herbs',
-  ];
 
   void _onNavTap(int i) {
     switch (i) {
-      case 0: break; // already on home
+      case 0: break;
       case 1: Navigator.pushNamed(context, '/search'); break;
       case 2: Navigator.pushNamed(context, '/cart'); break;
-      case 3: Navigator.pushNamed(context, '/notifications'); break;
+      case 3: Navigator.pushNamed(context, '/order_tracking'); break;
       case 4: Navigator.pushNamed(context, '/profile'); break;
     }
-  }
-
-  void _showSnack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message, style: TextStyle(color: AppColors.snackText)),
-        backgroundColor: AppColors.snackBg,
-        duration: const Duration(seconds: 1),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.only(bottom: 90, left: 14, right: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    final cart = context.read<CartProvider>();
     final lang = context.watch<LanguageProvider>();
 
     return Scaffold(
@@ -61,7 +38,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Home App Bar
+            // ── App bar ─────────────────────────────────────────
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
               child: Row(
@@ -71,30 +48,27 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(lang.t('greeting_morning'),
-                            style: AppTheme.bodyXS.copyWith(fontSize: 10)),
+                          style: AppTheme.bodyXS.copyWith(fontSize: 10)),
                         const SizedBox(height: 2),
                         Row(
                           children: [
                             Text(auth.location,
-                                style: AppTheme.bodyMD.copyWith(
-                                    fontWeight: FontWeight.w600)),
+                              style: AppTheme.bodyMD.copyWith(
+                                fontWeight: FontWeight.w600)),
                             Text(' ▾',
-                                style: AppTheme.tiny.copyWith(
-                                    color: AppColors.green, fontSize: 9)),
+                              style: AppTheme.tiny.copyWith(
+                                color: AppColors.green, fontSize: 9)),
                           ],
                         ),
                       ],
                     ),
                   ),
-                  _IconBtn(iconData: LucideIcons.globe, onTap: () => Navigator.pushNamed(context, '/profile')),
-                  const SizedBox(width: 10),
                   Stack(
                     clipBehavior: Clip.none,
                     children: [
                       _IconBtn(
                         iconData: LucideIcons.bell,
-                        onTap: () =>
-                            Navigator.pushNamed(context, '/notifications'),
+                        onTap: () => Navigator.pushNamed(context, '/notifications'),
                       ),
                       Positioned(
                         top: -2, right: -2,
@@ -119,7 +93,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
               ),
             ),
 
-            // Content
+            // ── Content ─────────────────────────────────────────
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -131,7 +105,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                       onTap: () => Navigator.pushNamed(context, '/search'),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 10),
+                          horizontal: 14, vertical: 10),
                         margin: const EdgeInsets.only(bottom: 12),
                         decoration: BoxDecoration(
                           color: AppColors.cardHi,
@@ -140,36 +114,21 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(LucideIcons.search, size: 18, color: AppColors.green),
+                            const Icon(LucideIcons.search,
+                              size: 18, color: AppColors.green),
                             const SizedBox(width: 10),
                             Text(lang.t('search_placeholder'),
-                                style: AppTheme.bodyMD
-                                    .copyWith(color: AppColors.grey)),
+                              style: AppTheme.bodyMD.copyWith(
+                                color: AppColors.grey)),
                           ],
                         ),
                       ),
                     ),
 
-                    // Category chips
-                    SizedBox(
-                      height: 30,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: categories.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
-                        itemBuilder: (_, i) => CategoryChip(
-                          label: categories[i],
-                          isActive: i == _activeCat,
-                          onTap: () => setState(() => _activeCat = i),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
                     // Promo banner
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 13),
+                        horizontal: 14, vertical: 13),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
                         gradient: LinearGradient(
@@ -178,85 +137,90 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                             AppColors.tealAlpha(0.07),
                           ],
                         ),
-                        border:
-                            Border.all(color: AppColors.greenAlpha(0.25)),
+                        border: Border.all(color: AppColors.greenAlpha(0.25)),
                       ),
                       child: Row(
                         children: [
-                          const Icon(LucideIcons.partyPopper, size: 28, color: AppColors.amber),
+                          const Icon(LucideIcons.partyPopper,
+                            size: 28, color: AppColors.amber),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text('Fresh Harvest Sale!',
-                                    style: AppTheme.bodyMD.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.green)),
+                                  style: AppTheme.bodyMD.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.green)),
                                 Text('Up to 30% off on seasonal vegs',
-                                    style: AppTheme.bodyXS
-                                        .copyWith(color: AppColors.teal)),
+                                  style: AppTheme.bodyXS.copyWith(
+                                    color: AppColors.teal)),
                               ],
                             ),
                           ),
                           Text(lang.t('shop'),
-                              style: AppTheme.bodyXS.copyWith(
-                                  color: AppColors.green,
-                                  fontWeight: FontWeight.w600)),
+                            style: AppTheme.bodyXS.copyWith(
+                              color: AppColors.green,
+                              fontWeight: FontWeight.w600)),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 18),
 
-                    // Section label
-                    Text(lang.t('nearby_products'), style: AppTheme.label),
-                    const SizedBox(height: 8),
+                    Text('NEARBY SHOPS', style: AppTheme.label),
+                    const SizedBox(height: 12),
 
-                    // Product list
-                    FutureBuilder<List<Product>>(
-                      future: SupabaseService.getProducts(),
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(20.0),
-                              child: CircularProgressIndicator(color: AppColors.green),
+                    // Shop Grid
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
+                        childAspectRatio: 0.85,
+                      ),
+                      itemCount: SampleShops.nearby.length,
+                      itemBuilder: (context, i) {
+                        final shop = SampleShops.nearby[i];
+                        return GestureDetector(
+                          onTap: () => Navigator.pushNamed(context, '/shop_detail', arguments: shop),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.card,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppColors.border),
                             ),
-                          );
-                        }
-                        
-                        var products = snapshot.data ?? [];
-                        
-                        // Fallback to sample data if Supabase is empty or fails
-                        if (products.isEmpty || snapshot.hasError) {
-                          products = SampleProducts.nearby;
-                        }
-
-                        // Filter out products outside delivery radius (e.g. 4.0 km)
-                        products = products.where((p) => p.distance <= 4.0).toList();
-
-                        // Filter by category if needed
-                        final catName = categories[_activeCat].split(' ')[1];
-                        if (catName != 'All') {
-                          products = products.where((p) => p.category == catName).toList();
-                        }
-
-                        if (products.isEmpty) {
-                          return Padding(
-                            padding: const EdgeInsets.all(20.0),
-                            child: Center(child: Text(lang.t('no_products'))),
-                          );
-                        }
-
-                        return Column(
-                          children: products.map((p) => ProductCard(
-                            product: p,
-                            onTap: () => Navigator.pushNamed(context, '/product_detail'),
-                            onAddCart: () {
-                              cart.addProduct(p);
-                              _showSnack('${p.name} ${lang.t('added_to_cart')}');
-                            },
-                          )).toList(),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 50, height: 50,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.cardHi,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: AppColors.border),
+                                  ),
+                                  child: Center(child: Text(shop.imageEmoji, style: const TextStyle(fontSize: 24))),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(shop.name, style: AppTheme.bodyMD.copyWith(fontWeight: FontWeight.w600, color: AppColors.white)),
+                                const SizedBox(height: 4),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(LucideIcons.star, size: 10, color: AppColors.green),
+                                    const SizedBox(width: 4),
+                                    Text('${shop.rating}', style: AppTheme.tiny.copyWith(color: AppColors.green, fontWeight: FontWeight.w600)),
+                                    const SizedBox(width: 4),
+                                    Text('(${shop.reviews})', style: AppTheme.tiny),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text('${shop.distance} km away', style: AppTheme.tiny.copyWith(fontSize: 9)),
+                              ],
+                            ),
+                          ),
                         );
                       },
                     ),
@@ -266,7 +230,6 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
               ),
             ),
 
-            // Bottom Nav
             BottomNavBar(
               currentIndex: _navIndex,
               onTap: _onNavTap,
@@ -294,9 +257,7 @@ class _IconBtn extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AppColors.border),
         ),
-        child: Center(
-          child: Icon(iconData, size: 16, color: AppColors.white),
-        ),
+        child: Center(child: Icon(iconData, size: 16, color: AppColors.white)),
       ),
     );
   }

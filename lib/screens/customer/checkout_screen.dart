@@ -4,6 +4,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/language_provider.dart';
+import '../../providers/auth_provider.dart';
 import '../../widgets/primary_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -17,11 +18,24 @@ class CheckoutScreen extends StatefulWidget {
 class _CheckoutScreenState extends State<CheckoutScreen> {
   int _deliveryIndex = 0;
   int _paymentIndex = 0;
+  String? _selectedStore;
 
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
     final lang = context.watch<LanguageProvider>();
+    final auth = context.watch<AuthProvider>();
+
+    final stores = cart.items.map((e) => e.product.storeName).toSet().toList();
+    if (_selectedStore == null && stores.isNotEmpty) {
+      _selectedStore = stores.first;
+    } else if (_selectedStore != null && !stores.contains(_selectedStore) && stores.isNotEmpty) {
+      _selectedStore = stores.first;
+    }
+
+    final storeItems = cart.items.where((e) => e.product.storeName == _selectedStore).toList();
+    final storeTotal = storeItems.fold<double>(0, (sum, e) => sum + (e.product.price * e.quantity));
+    final storeItemCount = storeItems.fold<int>(0, (sum, e) => sum + e.quantity);
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(
@@ -39,6 +53,29 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const SizedBox(height: 4),
+              if (stores.length > 1) ...[
+                Text('SELECT SHOP TO ORDER FROM', style: AppTheme.label),
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: stores.map((s) => GestureDetector(
+                      onTap: () => setState(() => _selectedStore = s),
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: _selectedStore == s ? AppColors.greenAlpha(0.15) : AppColors.card,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: _selectedStore == s ? AppColors.green : AppColors.border),
+                        ),
+                        child: Text(s, style: AppTheme.bodySM.copyWith(color: _selectedStore == s ? AppColors.green : AppColors.white)),
+                      ),
+                    )).toList(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               Text('DELIVERY ADDRESS', style: AppTheme.label),
               const SizedBox(height: 8),
               _card([
@@ -50,7 +87,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ]),
                 ]),
                 const SizedBox(height: 8),
-                Text('+ Change Address', style: AppTheme.bodyXS.copyWith(color: AppColors.green)),
+                GestureDetector(
+                  onTap: () => Navigator.pushNamed(context, '/addresses'),
+                  child: Text('+ Change Address', style: AppTheme.bodyXS.copyWith(color: AppColors.green)),
+                ),
               ]),
               const SizedBox(height: 12),
               Text('DELIVERY METHOD', style: AppTheme.label),
@@ -77,13 +117,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 const SizedBox(height: 8),
                 if (_paymentIndex == 0)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                    decoration: BoxDecoration(color: AppColors.cardHi, borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border)),
-                    child: Row(children: [
-                      const Icon(LucideIcons.smartphone, size: 14), const SizedBox(width: 8),
-                      Text('priya@upi', style: AppTheme.bodySM.copyWith(color: AppColors.white)),
-                    ]),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    decoration: BoxDecoration(color: AppColors.greenAlpha(0.05), borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.greenAlpha(0.4))),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Paying Retailer:', style: AppTheme.tiny.copyWith(color: AppColors.grey)),
+                        const SizedBox(height: 6),
+                        Row(children: [
+                          Icon(LucideIcons.store, size: 14, color: AppColors.white),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(_selectedStore ?? '', style: AppTheme.bodySM.copyWith(color: AppColors.white, fontWeight: FontWeight.w600))),
+                        ]),
+                        const SizedBox(height: 6),
+                        Row(children: [
+                          Icon(LucideIcons.smartphone, size: 14, color: AppColors.green),
+                          const SizedBox(width: 8),
+                          Text(auth.getStoreUpi(_selectedStore ?? ''), style: AppTheme.bodyMD.copyWith(color: AppColors.green, fontWeight: FontWeight.w600)),
+                        ]),
+                      ],
+                    ),
                   ),
                 if (_paymentIndex == 1)
                   Container(
@@ -98,12 +152,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ]),
               const SizedBox(height: 12),
               _card([Row(children: [
-                Expanded(child: Text('${cart.itemCount} items · ₹${cart.total.toInt()}', style: AppTheme.bodySM)),
+                Expanded(child: Text('$storeItemCount items from $_selectedStore · ₹${storeTotal.toInt()}', style: AppTheme.bodySM)),
                 Text('View Items', style: AppTheme.bodySM.copyWith(color: AppColors.green)),
               ])]),
               const SizedBox(height: 12),
-              PrimaryButton(icon: LucideIcons.shoppingCart, label: 'Place Order · ₹${cart.total.toInt()}', fontSize: 12,
-                onTap: () { cart.clear(); Navigator.pushReplacementNamed(context, '/order_success'); }),
+              PrimaryButton(icon: LucideIcons.shoppingCart, label: 'Place Order · ₹${storeTotal.toInt()}', fontSize: 12,
+                onTap: () {
+                  final total = storeTotal.toInt();
+                  if (_selectedStore != null) {
+                    cart.clearStore(_selectedStore!);
+                  }
+                  Navigator.pushReplacementNamed(context, '/order_success', arguments: total);
+                }),
               const SizedBox(height: 20),
             ]),
           )),

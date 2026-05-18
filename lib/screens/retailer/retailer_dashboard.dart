@@ -7,7 +7,8 @@ import '../../widgets/toggle_row.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../../providers/language_provider.dart';
-import '../../models/product.dart';
+import '../../providers/product_provider.dart';
+import '../../providers/auth_provider.dart';
 import '../../widgets/product_card.dart';
 
 class RetailerDashboard extends StatefulWidget {
@@ -18,19 +19,12 @@ class RetailerDashboard extends StatefulWidget {
 
 class _RetailerDashboardState extends State<RetailerDashboard> {
   bool _storeOnline = true;
-  List<Product> _myProducts = [];
-
-  @override
-  void initState() {
-    super.initState();
-    // Initialize with a subset of products for the retailer
-    _myProducts = List.from(SampleProducts.searchResults.take(4));
-  }
 
   void _onNav(int i) {
     switch (i) {
       case 1: Navigator.pushNamed(context, '/manage_orders'); break;
       case 2: Navigator.pushNamed(context, '/add_product'); break;
+      case 3: Navigator.pushNamed(context, '/transaction_history'); break;
       case 4: Navigator.pushNamed(context, '/profile'); break;
     }
   }
@@ -47,6 +41,10 @@ class _RetailerDashboardState extends State<RetailerDashboard> {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final auth = context.watch<AuthProvider>();
+    final productProvider = context.watch<ProductProvider>();
+    final myProducts = productProvider.getProductsByStore(auth.storeName);
+
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(child: Column(children: [
@@ -58,13 +56,9 @@ class _RetailerDashboardState extends State<RetailerDashboard> {
               Text(lang.t('namaste'),
                   style: AppTheme.bodyXS.copyWith(fontSize: 10)),
               const SizedBox(height: 2),
-              Text('Ramesh Organic Farm',
+              Text(auth.storeName,
                   style: AppTheme.bodyMD.copyWith(fontWeight: FontWeight.w600, fontSize: 11)),
             ])),
-            GestureDetector(
-              onTap: () => _snack(lang.t('analytics_soon')),
-              child: _iconBtn(LucideIcons.activity),
-            ),
             const SizedBox(width: 10),
             // ── FIX: proper decoration wrapping border + boxShadow ──
             GestureDetector(
@@ -103,7 +97,7 @@ class _RetailerDashboardState extends State<RetailerDashboard> {
 
             // Stats row
             Row(children: [
-              StatCard(value: '14', label: 'PRODUCTS', color: AppColors.green),
+              StatCard(value: '${myProducts.length}', label: 'PRODUCTS', color: AppColors.green),
               const SizedBox(width: 8),
               StatCard(value: '5',  label: 'ORDERS',   color: AppColors.amber),
               const SizedBox(width: 8),
@@ -156,9 +150,6 @@ class _RetailerDashboardState extends State<RetailerDashboard> {
               const SizedBox(width: 8),
               _quickAction(LucideIcons.package,  lang.t('orders_action'),      false,
                   () => Navigator.pushNamed(context, '/manage_orders')),
-              const SizedBox(width: 8),
-              _quickAction(LucideIcons.activity, lang.t('analytics_action'),   false,
-                  () => _snack(lang.t('analytics_soon'))),
             ]),
             const SizedBox(height: 12),
 
@@ -167,11 +158,11 @@ class _RetailerDashboardState extends State<RetailerDashboard> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('My Products', style: AppTheme.label),
-                Text('${_myProducts.length} items', style: AppTheme.tiny.copyWith(color: AppColors.grey)),
+                Text('${myProducts.length} items', style: AppTheme.tiny.copyWith(color: AppColors.grey)),
               ],
             ),
             const SizedBox(height: 8),
-            if (_myProducts.isEmpty)
+            if (myProducts.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 child: Center(
@@ -179,22 +170,22 @@ class _RetailerDashboardState extends State<RetailerDashboard> {
                 ),
               )
             else
-              ..._myProducts.map((p) => Dismissible(
+              ...myProducts.map((p) => Dismissible(
                 key: Key(p.id),
                 direction: DismissDirection.endToStart,
                 background: Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.only(right: 20),
                   decoration: BoxDecoration(
-                    color: AppColors.red.withValues(alpha: 0.15),
+                    color: AppColors.red.withAlpha(38),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.red.withValues(alpha: 0.3)),
+                    border: Border.all(color: AppColors.red.withAlpha(77)),
                   ),
                   alignment: Alignment.centerRight,
                   child: const Icon(LucideIcons.trash2, color: AppColors.red),
                 ),
                 onDismissed: (dir) {
-                  setState(() => _myProducts.removeWhere((item) => item.id == p.id));
+                  productProvider.removeProduct(p.id);
                   _snack('${p.name} removed');
                 },
                 child: Padding(

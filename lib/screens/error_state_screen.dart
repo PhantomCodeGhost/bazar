@@ -30,7 +30,7 @@ class ErrorStateScreen extends StatelessWidget {
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(14),
                   color: AppColors.redAlpha(0.08), border: Border.all(color: AppColors.redAlpha(0.3))),
                 child: Row(children: [
-                  const Icon(LucideIcons.info, size: 18, color: AppColors.red),
+                  Icon(LucideIcons.info, size: 18, color: AppColors.red),
                   const SizedBox(width: 10),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Connection Error', style: AppTheme.bodyMD.copyWith(color: AppColors.red, fontWeight: FontWeight.w600)),

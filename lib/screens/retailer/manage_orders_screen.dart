@@ -16,6 +16,18 @@ class ManageOrdersScreen extends StatefulWidget {
 
 class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
   int _tab = 0;
+
+  List<Order> get _filteredOrders {
+    switch (_tab) {
+      case 1: return SampleOrders.retailerOrders
+          .where((o) => o.status == OrderStatus.pending).toList();
+      case 2: return SampleOrders.retailerOrders
+          .where((o) => o.status == OrderStatus.accepted).toList();
+      case 3: return SampleOrders.retailerOrders
+          .where((o) => o.status == OrderStatus.delivered).toList();
+      default: return List.from(SampleOrders.retailerOrders);
+    }
+  }
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
@@ -32,7 +44,13 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
             const SizedBox(width: 6),
             Text(lang.t('orders'), style: AppTheme.bodyLG.copyWith(fontWeight: FontWeight.w600)),
             const Spacer(),
-            Icon(LucideIcons.refreshCw, size: 16, color: AppColors.grey),
+            GestureDetector(
+              onTap: () async {
+                setState(() {}); // Simulate refresh
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Orders Refreshed', style: TextStyle(color: AppColors.snackText)), backgroundColor: AppColors.snackBg, behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 1)));
+              },
+              child: Icon(LucideIcons.refreshCw, size: 16, color: AppColors.grey),
+            ),
           ]),
         ),
         // Tabs
@@ -51,14 +69,35 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
             ),
           ))),
         ),
-        Expanded(child: ListView.builder(
-          padding: const EdgeInsets.all(14),
-          itemCount: SampleOrders.retailerOrders.length,
-          itemBuilder: (_, i) => _OrderCard(order: SampleOrders.retailerOrders[i], lang: lang),
-        )),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              await Future.delayed(const Duration(seconds: 1));
+              setState(() {});
+            },
+            color: AppColors.green,
+            child: ListView.builder(
+              padding: const EdgeInsets.all(14),
+              itemCount: _filteredOrders.length,
+              itemBuilder: (_, i) => _OrderCard(
+                order: _filteredOrders[i], 
+                lang: lang,
+                onUpdate: (newStatus) {
+                  setState(() {
+                    final idx = SampleOrders.retailerOrders.indexWhere((o) => o.id == _filteredOrders[i].id);
+                    if (idx != -1) {
+                      SampleOrders.retailerOrders[idx] = SampleOrders.retailerOrders[idx].copyWith(status: newStatus);
+                    }
+                  });
+                },
+              ),
+            ),
+          ),
+        ),
         BottomNavBar(currentIndex: 1, isRetailer: true, onTap: (i) {
           if (i == 0) Navigator.pushReplacementNamed(context, '/retailer_home');
           if (i == 2) Navigator.pushNamed(context, '/add_product');
+          if (i == 3) Navigator.pushNamed(context, '/transaction_history');
           if (i == 4) Navigator.pushNamed(context, '/profile');
         }),
       ])),
@@ -69,19 +108,26 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
 class _OrderCard extends StatelessWidget {
   final Order order;
   final LanguageProvider lang;
-  const _OrderCard({required this.order, required this.lang});
+  final Function(OrderStatus) onUpdate;
+  const _OrderCard({required this.order, required this.lang, required this.onUpdate});
 
   @override
   Widget build(BuildContext context) {
     final isPending = order.status == OrderStatus.pending;
+    final isAccepted = order.status == OrderStatus.accepted;
+
     final statusColor = switch (order.status) {
       OrderStatus.pending => AppColors.amber,
+      OrderStatus.accepted => AppColors.teal,
       OrderStatus.delivered => AppColors.green,
+      OrderStatus.rejected => AppColors.red,
       _ => AppColors.grey,
     };
     final statusLabel = switch (order.status) {
       OrderStatus.pending => '● ${lang.t('pending_tab')}',
+      OrderStatus.accepted => '● ${lang.t('accepted_tab')}',
       OrderStatus.delivered => '● ${lang.t('done_tab')}',
+      OrderStatus.rejected => '● Rejected',
       _ => '● ${order.status.name}',
     };
 
@@ -106,6 +152,7 @@ class _OrderCard extends StatelessWidget {
           Row(children: [
             Expanded(child: GestureDetector(
               onTap: () {
+                onUpdate(OrderStatus.rejected);
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Order Rejected', style: TextStyle(color: AppColors.snackText)), backgroundColor: AppColors.snackBg, behavior: SnackBarBehavior.floating));
               },
               child: Container(
@@ -119,6 +166,7 @@ class _OrderCard extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(child: GestureDetector(
               onTap: () {
+                onUpdate(OrderStatus.accepted);
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Order Accepted', style: TextStyle(color: AppColors.snackText)), backgroundColor: AppColors.snackBg, behavior: SnackBarBehavior.floating));
               },
               child: Container(
@@ -129,6 +177,23 @@ class _OrderCard extends StatelessWidget {
                 Text(lang.t('accept'), textAlign: TextAlign.center, style: AppTheme.bodyXS.copyWith(color: Colors.black, fontWeight: FontWeight.w600)),
               ])))),
           ]),
+        ],
+        if (isAccepted) ...[
+          const SizedBox(height: 10),
+          GestureDetector(
+            onTap: () {
+              onUpdate(OrderStatus.delivered);
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Order marked as Delivered', style: TextStyle(color: AppColors.snackText)), backgroundColor: AppColors.snackBg, behavior: SnackBarBehavior.floating));
+            },
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: AppColors.teal),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const Icon(LucideIcons.truck, size: 14, color: Colors.black), const SizedBox(width: 6),
+                Text('Mark as Delivered', textAlign: TextAlign.center, style: AppTheme.bodyXS.copyWith(color: Colors.black, fontWeight: FontWeight.w600)),
+              ])),
+          ),
         ],
       ]),
     );

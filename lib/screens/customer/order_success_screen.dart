@@ -12,6 +12,7 @@ class OrderSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
+    final total = ModalRoute.of(context)?.settings.arguments as int? ?? 0;
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(
@@ -68,7 +69,7 @@ class OrderSuccessScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   _row(lang.t('order_id_label'), '#BO-2026-0483', AppColors.teal),
                   const SizedBox(height: 6),
-                  _row(lang.t('total_amount_label'), '₹201', AppColors.green),
+                  _row(lang.t('total_amount_label'), '₹$total', AppColors.green),
                   const SizedBox(height: 6),
                   _row(lang.t('est_delivery_label'),
                       lang.t('est_delivery_value'), AppColors.white),

@@ -162,7 +162,7 @@ class CartScreen extends StatelessWidget {
                 onTap: (i) {
                   if (i == 0) Navigator.pushReplacementNamed(context, '/customer_home');
                   if (i == 1) Navigator.pushNamed(context, '/search');
-                  if (i == 3) Navigator.pushNamed(context, '/notifications');
+                  if (i == 3) Navigator.pushNamed(context, '/order_tracking');
                   if (i == 4) Navigator.pushNamed(context, '/profile');
                 },
               ),

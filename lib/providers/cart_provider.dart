@@ -49,4 +49,9 @@ class CartProvider extends ChangeNotifier {
     _items.clear();
     notifyListeners();
   }
+
+  void clearStore(String storeName) {
+    _items.removeWhere((item) => item.product.storeName == storeName);
+    notifyListeners();
+  }
 }

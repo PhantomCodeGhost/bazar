@@ -32,7 +32,7 @@ class BottomNavBar extends StatelessWidget {
             _NavData(LucideIcons.house,        lang.t('nav_home')),
             _NavData(LucideIcons.layoutGrid,   lang.t('nav_browse')),
             _NavData(LucideIcons.shoppingCart, lang.t('nav_cart')),
-            _NavData(LucideIcons.bell,         lang.t('nav_alerts')),
+            _NavData(LucideIcons.truck,        'Tracking'),
             _NavData(LucideIcons.user,         lang.t('nav_profile')),
           ];
 

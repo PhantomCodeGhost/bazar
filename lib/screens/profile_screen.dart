@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_colors.dart';
@@ -8,10 +9,27 @@ import '../providers/theme_provider.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/badge_widget.dart';
+import '../utils/snackbar_util.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:image_picker/image_picker.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  Future<void> _pickImage(AuthProvider auth) async {
+    final picker = ImagePicker();
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
+    if (image != null) {
+      auth.updateProfile(profileImage: image.path);
+      if (mounted) CustomSnackBar.show(context, 'Profile picture updated');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,12 +48,44 @@ class ProfileScreen extends StatelessWidget {
             Text(lang.t('profile'), style: AppTheme.bodyLG.copyWith(fontWeight: FontWeight.w600)),
             const Spacer(),
             GestureDetector(
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text('Edit profile coming soon', style: TextStyle(color: AppColors.snackText)),
-                  backgroundColor: AppColors.snackBg,
-                  behavior: SnackBarBehavior.floating,
-                ));
+              onTap: () async {
+                final nameCtrl = TextEditingController(text: auth.fullName);
+                final phoneCtrl = TextEditingController(text: auth.phone);
+                
+                await showDialog(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    backgroundColor: AppColors.cardHi,
+                    title: Text('Edit Profile', style: AppTheme.headingSM),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextField(
+                          controller: nameCtrl,
+                          style: AppTheme.bodyMD,
+                          decoration: const InputDecoration(labelText: 'Full Name'),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: phoneCtrl,
+                          style: AppTheme.bodyMD,
+                          decoration: const InputDecoration(labelText: 'Phone Number'),
+                        ),
+                      ],
+                    ),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel', style: AppTheme.bodySM.copyWith(color: AppColors.grey))),
+                      TextButton(
+                        onPressed: () {
+                          auth.updateProfile(fullName: nameCtrl.text, phone: phoneCtrl.text);
+                          Navigator.pop(context);
+                          CustomSnackBar.show(context, 'Profile updated');
+                        }, 
+                        child: Text('Save', style: AppTheme.bodySM.copyWith(color: AppColors.green))
+                      ),
+                    ],
+                  )
+                );
               },
               child: Icon(LucideIcons.pencil, size: 16, color: AppColors.grey),
             ),
@@ -45,16 +95,30 @@ class ProfileScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Column(children: [
             // Avatar
-            Container(width: 60, height: 60,
-              decoration: BoxDecoration(shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [AppColors.greenAlpha(0.65), AppColors.tealAlpha(0.65)])),
-              child: Center(child: Text('P', style: AppTheme.headingLG.copyWith(color: Colors.black, fontWeight: FontWeight.w700)))),
-            const SizedBox(height: 8),
+            GestureDetector(
+              onTap: () => _pickImage(auth),
+              child: Container(width: 80, height: 80,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.greenAlpha(0.3), width: 2),
+                  gradient: auth.profileImage == null 
+                    ? LinearGradient(colors: [AppColors.greenAlpha(0.65), AppColors.tealAlpha(0.65)])
+                    : null,
+                  image: auth.profileImage != null 
+                    ? DecorationImage(image: FileImage(File(auth.profileImage!)), fit: BoxFit.cover)
+                    : null,
+                ),
+                child: auth.profileImage == null 
+                  ? Center(child: Text(auth.fullName.isNotEmpty ? auth.fullName[0] : 'P', style: AppTheme.headingLG.copyWith(color: Colors.black, fontWeight: FontWeight.w700)))
+                  : null,
+              ),
+            ),
+            const SizedBox(height: 12),
             Text(auth.fullName, style: AppTheme.bodyMD.copyWith(fontWeight: FontWeight.w600)),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Icon(LucideIcons.mail, size: 12), const SizedBox(width: 4), Text('priya@gmail.com', style: AppTheme.bodyXS),
+              const Icon(LucideIcons.mail, size: 12), const SizedBox(width: 4), Text(auth.email, style: AppTheme.bodyXS),
               const Text(' · '),
-              const Icon(LucideIcons.smartphone, size: 12), const SizedBox(width: 4), Text('98765 43210', style: AppTheme.bodyXS),
+              const Icon(LucideIcons.smartphone, size: 12), const SizedBox(width: 4), Text(auth.phone, style: AppTheme.bodyXS),
             ]),
             const SizedBox(height: 6),
             StatusBadge(label: '✓ ${auth.isCustomer ? "Customer" : "Retailer"}', color: AppColors.green),
@@ -94,11 +158,7 @@ class ProfileScreen extends StatelessWidget {
                 auth.isRetailer ? 'Transaction History' : lang.t('my_orders'),
                 onTap: () {
                   if (auth.isRetailer) {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text('Transaction history coming soon', style: TextStyle(color: AppColors.snackText)),
-                      backgroundColor: AppColors.snackBg,
-                      behavior: SnackBarBehavior.floating,
-                    ));
+                    Navigator.pushNamed(context, '/transaction_history');
                   } else {
                     Navigator.pushNamed(context, '/order_tracking');
                   }
@@ -106,18 +166,10 @@ class ProfileScreen extends StatelessWidget {
             ),
             if (!auth.isRetailer)
               _menuItem(LucideIcons.heart, lang.t('saved_products'), onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text(lang.t('saved_coming_soon'), style: TextStyle(color: AppColors.snackText)),
-                  backgroundColor: AppColors.snackBg,
-                  behavior: SnackBarBehavior.floating,
-                ));
+                Navigator.pushNamed(context, '/saved_products');
               }),
             _menuItem(LucideIcons.mapPin, lang.t('addresses'), onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text(lang.t('addresses_coming_soon'), style: TextStyle(color: AppColors.snackText)),
-                backgroundColor: AppColors.snackBg,
-                behavior: SnackBarBehavior.floating,
-              ));
+              Navigator.pushNamed(context, '/addresses');
             }),
             if (auth.isRetailer)
               _menuItem(LucideIcons.qrCode, 'My Store QR Code', onTap: () => _showQRCodeDialog(context, auth)),
@@ -147,7 +199,7 @@ class ProfileScreen extends StatelessWidget {
           if (i == 0) Navigator.pushReplacementNamed(context, home);
           if (i == 1) Navigator.pushNamed(context, auth.isCustomer ? '/search' : '/manage_orders');
           if (i == 2) Navigator.pushNamed(context, auth.isCustomer ? '/cart' : '/add_product');
-          if (i == 3) Navigator.pushNamed(context, auth.isCustomer ? '/notifications' : '/notifications');
+          if (i == 3) Navigator.pushNamed(context, auth.isCustomer ? '/order_tracking' : '/transaction_history');
         }),
       ])),
     );
@@ -174,52 +226,96 @@ class ProfileScreen extends StatelessWidget {
   );
 
   void _showQRCodeDialog(BuildContext context, AuthProvider auth) {
+    String currentUpi = auth.upiId;
+
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        backgroundColor: AppColors.cardHi,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Store QR Code', style: AppTheme.headingSM),
-              const SizedBox(height: 8),
-              Text('Scan to pay at ${auth.location}', textAlign: TextAlign.center, style: AppTheme.bodySM.copyWith(color: AppColors.grey)),
-              const SizedBox(height: 24),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(LucideIcons.qrCode, size: 160, color: Colors.black),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setStateDialog) {
+          return Dialog(
+            backgroundColor: AppColors.cardHi,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('UPI ID: ', style: AppTheme.bodySM.copyWith(color: AppColors.grey)),
-                  Text('ramesh.farm@upi', style: AppTheme.bodyMD.copyWith(fontWeight: FontWeight.w600, color: AppColors.green)),
+                  Text('Store QR Code', style: AppTheme.headingSM),
+                  const SizedBox(height: 8),
+                  Text('Scan to pay at ${auth.location}', textAlign: TextAlign.center, style: AppTheme.bodySM.copyWith(color: AppColors.grey)),
+                  const SizedBox(height: 24),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: QrImageView(
+                      data: 'upi://pay?pa=$currentUpi&pn=${auth.fullName}',
+                      version: QrVersions.auto,
+                      size: 160.0,
+                      backgroundColor: Colors.white,
+                      eyeStyle: const QrEyeStyle(
+                        eyeShape: QrEyeShape.square,
+                        color: Colors.black,
+                      ),
+                      dataModuleStyle: const QrDataModuleStyle(
+                        dataModuleShape: QrDataModuleShape.square,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text('UPI ID: ', style: AppTheme.bodySM.copyWith(color: AppColors.grey)),
+                      Expanded(child: Text(currentUpi, style: AppTheme.bodyMD.copyWith(fontWeight: FontWeight.w600, color: AppColors.green), overflow: TextOverflow.ellipsis)),
+                      GestureDetector(
+                        onTap: () async {
+                          // Simple edit dialog
+                          TextEditingController tc = TextEditingController(text: currentUpi);
+                          String? newUpi = await showDialog<String>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              backgroundColor: AppColors.card,
+                              title: Text('Edit UPI ID', style: AppTheme.headingSM),
+                              content: TextField(
+                                controller: tc,
+                                style: AppTheme.bodyMD,
+                                decoration: const InputDecoration(
+                                  hintText: 'Enter UPI ID',
+                                ),
+                              ),
+                              actions: [
+                                TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel', style: AppTheme.bodySM.copyWith(color: AppColors.grey))),
+                                TextButton(onPressed: () => Navigator.pop(context, tc.text), child: Text('Save', style: AppTheme.bodySM.copyWith(color: AppColors.green))),
+                              ],
+                            ),
+                          );
+                          if (newUpi != null && newUpi.isNotEmpty) {
+                            auth.setUpiId(newUpi);
+                            setStateDialog(() => currentUpi = newUpi);
+                          }
+                        },
+                        child: Icon(LucideIcons.pencil, size: 16, color: AppColors.greyDim),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  PrimaryButton(
+                    icon: LucideIcons.download,
+                    label: 'Save QR Code',
+                    onTap: () {
+                      Navigator.pop(context);
+                      CustomSnackBar.show(context, 'QR Code saved to gallery');
+                    },
+                  ),
                 ],
               ),
-              const SizedBox(height: 24),
-              PrimaryButton(
-                icon: LucideIcons.download,
-                label: 'Save QR Code',
-                onTap: () {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text('QR Code saved to gallery', style: TextStyle(color: AppColors.snackText)),
-                    backgroundColor: AppColors.snackBg,
-                    behavior: SnackBarBehavior.floating,
-                  ));
-                },
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
