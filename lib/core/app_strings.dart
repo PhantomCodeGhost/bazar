@@ -150,6 +150,10 @@ class AppStrings {
       'new_here': 'New here? ',
       'create_account': 'Create Account',
       'sign_up_coming_soon': 'Sign up coming soon',
+      'full_name': 'FULL NAME',
+      'sign_up': 'Sign Up',
+      'store_name': 'STORE NAME',
+      'address': 'ADDRESS',
 
       // ── Role select ─────────────────────────────────────
       'i_am_a': 'I am a…',
@@ -344,6 +348,10 @@ class AppStrings {
       'new_here': 'यहाँ नए हैं? ',
       'create_account': 'खाता बनाएं',
       'sign_up_coming_soon': 'साइन अप जल्द आ रहा है',
+      'full_name': 'पूरा नाम',
+      'sign_up': 'साइन अप',
+      'store_name': 'दुकान का नाम',
+      'address': 'पता',
 
       'i_am_a': 'मैं एक… हूँ',
       'already_have_account': 'पहले से खाता है? ',
@@ -533,6 +541,10 @@ class AppStrings {
       'new_here': 'येथे नवीन आहात? ',
       'create_account': 'खाते तयार करा',
       'sign_up_coming_soon': 'साइन अप लवकरच येत आहे',
+      'full_name': 'पूर्ण नाव',
+      'sign_up': 'साइन अप',
+      'store_name': 'दुकानाचे नाव',
+      'address': 'पत्ता',
 
       'i_am_a': 'मी एक… आहे',
       'already_have_account': 'आधीच खाते आहे का? ',

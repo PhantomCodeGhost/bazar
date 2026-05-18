@@ -57,7 +57,7 @@ class RoleSelectScreen extends StatelessWidget {
                 PrimaryButton(
                   label: lang.t('get_started'),
                   fontSize: 12,
-                  onTap: () => Navigator.pushReplacementNamed(context, '/login'),
+                  onTap: () => Navigator.pushReplacementNamed(context, '/register'),
                 ),
                 const SizedBox(height: 10),
                 Row(

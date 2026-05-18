@@ -14,6 +14,7 @@ import 'screens/splash_screen.dart';
 import 'screens/language_select_screen.dart';
 import 'screens/role_select_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/register_screen.dart';
 import 'screens/customer/customer_home_screen.dart';
 import 'screens/customer/search_results_screen.dart';
 import 'screens/customer/product_detail_screen.dart';
@@ -82,6 +83,7 @@ class BazarOnlineApp extends StatelessWidget {
               '/language':            (_) => const LanguageSelectScreen(),
               '/role':                (_) => const RoleSelectScreen(),
               '/login':               (_) => const LoginScreen(),
+              '/register':            (_) => const RegisterScreen(),
               '/customer_home':       (_) => const CustomerHomeScreen(),
               '/search':              (_) => const SearchResultsScreen(),
               '/product_detail':      (_) => const ProductDetailScreen(),

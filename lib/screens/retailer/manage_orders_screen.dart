@@ -7,6 +7,7 @@ import '../../widgets/badge_widget.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../../providers/language_provider.dart';
+import '../../providers/auth_provider.dart';
 
 class ManageOrdersScreen extends StatefulWidget {
   const ManageOrdersScreen({super.key});
@@ -18,20 +19,38 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
   int _tab = 0;
 
   List<Order> get _filteredOrders {
+    final auth = context.read<AuthProvider>();
+    final myOrders = SampleOrders.retailerOrders
+        .where((o) => o.storeName == auth.storeName).toList();
+        
     switch (_tab) {
-      case 1: return SampleOrders.retailerOrders
+      case 1: return myOrders
           .where((o) => o.status == OrderStatus.pending).toList();
-      case 2: return SampleOrders.retailerOrders
+      case 2: return myOrders
           .where((o) => o.status == OrderStatus.accepted).toList();
-      case 3: return SampleOrders.retailerOrders
+      case 3: return myOrders
           .where((o) => o.status == OrderStatus.delivered).toList();
-      default: return List.from(SampleOrders.retailerOrders);
+      default: return myOrders;
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
-    final tabs = ['${lang.t('all')} (8)', '${lang.t('pending_tab')} (3)', '${lang.t('accepted_tab')} (2)', '${lang.t('done_tab')} (3)'];
+    final auth = context.watch<AuthProvider>();
+    
+    final myOrders = SampleOrders.retailerOrders
+        .where((o) => o.storeName == auth.storeName).toList();
+    final pendingCount = myOrders.where((o) => o.status == OrderStatus.pending).length;
+    final acceptedCount = myOrders.where((o) => o.status == OrderStatus.accepted).length;
+    final doneCount = myOrders.where((o) => o.status == OrderStatus.delivered).length;
+
+    final tabs = [
+      '${lang.t('all')} (${myOrders.length})', 
+      '${lang.t('pending_tab')} ($pendingCount)', 
+      '${lang.t('accepted_tab')} ($acceptedCount)', 
+      '${lang.t('done_tab')} ($doneCount)'
+    ];
 
     return Scaffold(
       backgroundColor: AppColors.bg,

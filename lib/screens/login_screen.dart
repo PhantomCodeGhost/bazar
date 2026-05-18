@@ -7,9 +7,74 @@ import '../widgets/primary_button.dart';
 import '../widgets/input_field.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../providers/language_provider.dart';
+import '../services/supabase_service.dart';
+import '../utils/snackbar_util.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _emailController = TextEditingController(text: 'priya@gmail.com');
+  final _passwordController = TextEditingController(text: 'password123');
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleLogin() async {
+    // ── Pre-checks ───────────────────────────────────────
+    if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
+      CustomSnackBar.show(context, 'Please enter email and password', isError: true);
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    final auth = context.read<AuthProvider>();
+    final email = _emailController.text.trim();
+
+    try {
+      // ── Quick Login Simulation ───────────────────────────
+      if (email == 'priya@gmail.com' || email == 'ramesh@farm.com') {
+        await Future.delayed(const Duration(milliseconds: 600));
+        if (mounted) {
+          auth.login();
+          final route = auth.role == UserRole.customer ? '/customer_home' : '/retailer_home';
+          Navigator.pushReplacementNamed(context, route);
+        }
+        return;
+      }
+
+      // ── Actual Supabase Login ────────────────────────────
+      final response = await SupabaseService.signIn(
+        email,
+        _passwordController.text.trim(),
+      );
+
+      if (mounted) {
+        if (response.user != null) {
+          auth.login();
+          final route = auth.role == UserRole.customer ? '/customer_home' : '/retailer_home';
+          Navigator.pushReplacementNamed(context, route);
+        } else {
+          CustomSnackBar.show(context, 'Login failed', isError: true);
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        CustomSnackBar.show(context, 'Error: ${e.toString()}', isError: true);
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +97,7 @@ class LoginScreen extends StatelessWidget {
                     color: AppColors.card,
                     border: Border.all(color: AppColors.greenAlpha(0.3), width: 2),
                   ),
-                    child: Icon(LucideIcons.shoppingCart, size: 28, color: AppColors.green),
+                    child: const Center(child: Text('🛒', style: TextStyle(fontSize: 28))),
                 ),
               ),
               const SizedBox(height: 32),
@@ -45,31 +110,30 @@ class LoginScreen extends StatelessWidget {
               // Mobile / Email field
               Text(lang.t('mobile_or_email'), style: AppTheme.label),
               const SizedBox(height: 10),
-              const InputField(iconData: LucideIcons.smartphone, text: '+91 98765 43210', isActive: true),
+              InputField(
+                iconData: LucideIcons.smartphone,
+                text: '+91 98765 43210',
+                isActive: true,
+                controller: _emailController,
+              ),
               const SizedBox(height: 16),
 
               // Password field
               Text(lang.t('password'), style: AppTheme.label),
               const SizedBox(height: 10),
-              const InputField(
+              InputField(
                 iconData: LucideIcons.lock,
                 text: '••••••••',
                 isActive: false,
                 isPassword: true,
-                trailing: Icon(LucideIcons.eye, size: 16, color: AppColors.green),
+                controller: _passwordController,
               ),
               const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
                   onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(lang.t('coming_soon'), style: TextStyle(color: AppColors.snackText)),
-                        backgroundColor: AppColors.snackBg,
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
+                    CustomSnackBar.show(context, lang.t('coming_soon'));
                   },
                   child: Text(lang.t('forgot_password'),
                       style: AppTheme.bodySM.copyWith(color: AppColors.green, fontWeight: FontWeight.w600)),
@@ -79,16 +143,9 @@ class LoginScreen extends StatelessWidget {
 
               PrimaryButton(
                 icon: LucideIcons.key,
-                label: lang.t('login'),
+                label: _isLoading ? '...' : lang.t('login'),
                 fontSize: 14,
-                onTap: () {
-                  context.read<AuthProvider>().login();
-                  final role = context.read<AuthProvider>().role;
-                  Navigator.pushReplacementNamed(
-                    context,
-                    role == UserRole.customer ? '/customer_home' : '/retailer_home',
-                  );
-                },
+                onTap: _isLoading ? null : _handleLogin,
               ),
               const SizedBox(height: 12),
               PrimaryButton(
@@ -114,14 +171,7 @@ class LoginScreen extends StatelessWidget {
                     const SizedBox(width: 4),
                     GestureDetector(
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(lang.t('sign_up_coming_soon'), style: TextStyle(color: AppColors.snackText)),
-                            backgroundColor: AppColors.snackBg,
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                        );
+                        Navigator.pushNamed(context, '/register');
                       },
                       child: Text(lang.t('create_account'),
                           style: AppTheme.bodySM
@@ -130,6 +180,7 @@ class LoginScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 40),
             ],
           ),
         ),
