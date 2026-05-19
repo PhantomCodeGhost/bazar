@@ -1,5 +1,5 @@
 name: bazar_online
-description: "India's Multi-Language Digital Marketplace"
+description: "Farm Fresh: India's Multi-Language Digital Marketplace"
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -25,6 +25,16 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   build_runner: ^2.4.13
+  flutter_launcher_icons: "^0.13.1"
+
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/logo.png"
+  adaptive_icon_background: "#121212"
+  adaptive_icon_foreground: "assets/logo.png"
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/logo.png

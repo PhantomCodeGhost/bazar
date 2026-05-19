@@ -5,6 +5,7 @@ import '../../theme/app_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../widgets/bottom_nav_bar.dart';
+import '../../widgets/entrance_animation.dart';
 import '../../models/shop.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -171,56 +172,65 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                     const SizedBox(height: 12),
 
                     // Shop Grid
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
-                        childAspectRatio: 0.85,
-                      ),
-                      itemCount: SampleShops.nearby.length,
-                      itemBuilder: (context, i) {
-                        final shop = SampleShops.nearby[i];
-                        return GestureDetector(
-                          onTap: () => Navigator.pushNamed(context, '/shop_detail', arguments: shop),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.card,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 50, height: 50,
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final crossAxisCount = constraints.maxWidth > 600 ? 3 : 2;
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: crossAxisCount,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                            childAspectRatio: 0.85,
+                          ),
+                          itemCount: SampleShops.nearby.length,
+                          itemBuilder: (context, i) {
+                            final shop = SampleShops.nearby[i];
+                            return EntranceAnimation(
+                              delay: Duration(milliseconds: 100 * i),
+                              offset: const Offset(0, 0.1),
+                              child: GestureDetector(
+                                onTap: () => Navigator.pushNamed(context, '/shop_detail', arguments: shop),
+                                child: Container(
                                   decoration: BoxDecoration(
-                                    color: AppColors.cardHi,
-                                    shape: BoxShape.circle,
+                                    color: AppColors.card,
+                                    borderRadius: BorderRadius.circular(16),
                                     border: Border.all(color: AppColors.border),
                                   ),
-                                  child: Center(child: Text(shop.imageEmoji, style: const TextStyle(fontSize: 24))),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Container(
+                                        width: 50, height: 50,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.cardHi,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(color: AppColors.border),
+                                        ),
+                                        child: Center(child: Text(shop.imageEmoji, style: const TextStyle(fontSize: 24))),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Text(shop.name, style: AppTheme.bodyMD.copyWith(fontWeight: FontWeight.w600, color: AppColors.white)),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          const Icon(LucideIcons.star, size: 10, color: AppColors.green),
+                                          const SizedBox(width: 4),
+                                          Text('${shop.rating}', style: AppTheme.tiny.copyWith(color: AppColors.green, fontWeight: FontWeight.w600)),
+                                          const SizedBox(width: 4),
+                                          Text('(${shop.reviews})', style: AppTheme.tiny),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text('${shop.distance} km away', style: AppTheme.tiny.copyWith(fontSize: 9)),
+                                    ],
+                                  ),
                                 ),
-                                const SizedBox(height: 10),
-                                Text(shop.name, style: AppTheme.bodyMD.copyWith(fontWeight: FontWeight.w600, color: AppColors.white)),
-                                const SizedBox(height: 4),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(LucideIcons.star, size: 10, color: AppColors.green),
-                                    const SizedBox(width: 4),
-                                    Text('${shop.rating}', style: AppTheme.tiny.copyWith(color: AppColors.green, fontWeight: FontWeight.w600)),
-                                    const SizedBox(width: 4),
-                                    Text('(${shop.reviews})', style: AppTheme.tiny),
-                                  ],
-                                ),
-                                const SizedBox(height: 4),
-                                Text('${shop.distance} km away', style: AppTheme.tiny.copyWith(fontSize: 9)),
-                              ],
-                            ),
-                          ),
+                              ),
+                            );
+                          },
                         );
                       },
                     ),

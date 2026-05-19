@@ -147,12 +147,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Combined Payment to Bazar Online:', style: AppTheme.tiny.copyWith(color: AppColors.grey)),
+                            Text('Combined Payment to Farm Fresh:', style: AppTheme.tiny.copyWith(color: AppColors.grey)),
                             const SizedBox(height: 6),
                             Row(children: [
                               const Icon(LucideIcons.shieldCheck, size: 14, color: AppColors.green),
                               const SizedBox(width: 8),
-                              Text('bazar.online@upi', style: AppTheme.bodyMD.copyWith(color: AppColors.green, fontWeight: FontWeight.w600)),
+                              Text('farm.fresh@upi', style: AppTheme.bodyMD.copyWith(color: AppColors.green, fontWeight: FontWeight.w600)),
                             ]),
                             const SizedBox(height: 4),
                             Text('Your payment will be split and sent to all ${stores.length} shops automatically.', 

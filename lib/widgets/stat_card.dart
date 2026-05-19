@@ -16,31 +16,29 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          children: [
-            Text(
-              value,
-              style: AppTheme.headingSM.copyWith(
-                color: color, fontWeight: FontWeight.w700,
-              ),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: AppTheme.headingSM.copyWith(
+              color: color, fontWeight: FontWeight.w700,
             ),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: AppTheme.tiny.copyWith(
-                fontSize: 8, letterSpacing: 0.8,
-              ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: AppTheme.tiny.copyWith(
+              fontSize: 8, letterSpacing: 0.8,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

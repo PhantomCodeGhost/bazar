@@ -2,7 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/product.dart';
 
 class SupabaseService {
-  static final SupabaseClient _supabase = Supabase.instance.client;
+  static SupabaseClient get _supabase => Supabase.instance.client;
 
   // --- Auth ---
   static Future<AuthResponse> signUp(String email, String password, String fullName, String role, {String? storeName, String? address}) async {

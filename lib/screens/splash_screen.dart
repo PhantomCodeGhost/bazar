@@ -88,8 +88,14 @@ class _SplashScreenState extends State<SplashScreen>
                             ),
                           ],
                         ),
-                        child: const Center(
-                          child: Text('🛒', style: TextStyle(fontSize: 42)),
+                        child: ClipOval(
+                          child: Image.asset(
+                            'assets/logo.png',
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => const Center(
+                              child: Text('🛒', style: TextStyle(fontSize: 42)),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -101,7 +107,7 @@ class _SplashScreenState extends State<SplashScreen>
                       colors: [AppColors.green, AppColors.teal],
                     ).createShader(bounds),
                     child: Text(
-                      'Bazar Online',
+                      'Farm Fresh',
                       style: AppTheme.headingXL.copyWith(
                         fontSize: 28, letterSpacing: 3,
                         color: AppColors.white,

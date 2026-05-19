@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/bottom_nav_bar.dart';
+import '../../widgets/entrance_animation.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/toggle_row.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -97,47 +98,55 @@ class _RetailerDashboardState extends State<RetailerDashboard> {
 
             // Stats row
             Row(children: [
-              StatCard(value: '${myProducts.length}', label: 'PRODUCTS', color: AppColors.green),
+              Expanded(child: EntranceAnimation(delay: const Duration(milliseconds: 100), offset: const Offset(0, 0.2), child: StatCard(value: '${myProducts.length}', label: 'PRODUCTS', color: AppColors.green))),
               const SizedBox(width: 8),
-              StatCard(value: '5',  label: 'ORDERS',   color: AppColors.amber),
+              Expanded(child: EntranceAnimation(delay: const Duration(milliseconds: 200), offset: const Offset(0, 0.2), child: StatCard(value: '5',  label: 'ORDERS',   color: AppColors.amber))),
               const SizedBox(width: 8),
-              StatCard(value: '₹2.8k', label: 'REVENUE', color: AppColors.teal),
+              Expanded(child: EntranceAnimation(delay: const Duration(milliseconds: 300), offset: const Offset(0, 0.2), child: StatCard(value: '₹2.8k', label: 'REVENUE', color: AppColors.teal))),
             ]),
             const SizedBox(height: 12),
 
             // Pending orders alert banner
-            GestureDetector(
-              onTap: () => Navigator.pushNamed(context, '/manage_orders'),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(13),
-                  color: AppColors.amberAlpha(0.08),
-                  border: Border.all(color: AppColors.amberAlpha(0.3)),
+            EntranceAnimation(
+              delay: const Duration(milliseconds: 400),
+              offset: const Offset(0, 0.1),
+              child: GestureDetector(
+                onTap: () => Navigator.pushNamed(context, '/manage_orders'),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(13),
+                    color: AppColors.amberAlpha(0.08),
+                    border: Border.all(color: AppColors.amberAlpha(0.3)),
+                  ),
+                  child: Row(children: [
+                    const Icon(LucideIcons.zap, size: 16, color: AppColors.amber),
+                    const SizedBox(width: 10),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('3 ${lang.t('pending_orders')}',
+                          style: AppTheme.bodySM.copyWith(color: AppColors.amber, fontWeight: FontWeight.w600)),
+                      Text(lang.t('respond_before'),
+                          style: AppTheme.tiny.copyWith(color: AppColors.grey, fontSize: 9.5)),
+                    ])),
+                    Text(lang.t('view_orders'),
+                        style: AppTheme.bodyXS.copyWith(color: AppColors.amber)),
+                  ]),
                 ),
-                child: Row(children: [
-                  const Icon(LucideIcons.zap, size: 16, color: AppColors.amber),
-                  const SizedBox(width: 10),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('3 ${lang.t('pending_orders')}',
-                        style: AppTheme.bodySM.copyWith(color: AppColors.amber, fontWeight: FontWeight.w600)),
-                    Text(lang.t('respond_before'),
-                        style: AppTheme.tiny.copyWith(color: AppColors.grey, fontSize: 9.5)),
-                  ])),
-                  Text(lang.t('view_orders'),
-                      style: AppTheme.bodyXS.copyWith(color: AppColors.amber)),
-                ]),
               ),
             ),
             const SizedBox(height: 10),
 
             // Store online toggle
-            ToggleRow(
-              iconData: LucideIcons.store,
-              label: lang.t('store_online'),
-              subtitle: lang.t('accepting_orders'),
-              isOn: _storeOnline,
-              onChanged: (v) => setState(() => _storeOnline = v),
+            EntranceAnimation(
+              delay: const Duration(milliseconds: 500),
+              offset: const Offset(0, 0.1),
+              child: ToggleRow(
+                iconData: LucideIcons.store,
+                label: lang.t('store_online'),
+                subtitle: lang.t('accepting_orders'),
+                isOn: _storeOnline,
+                onChanged: (v) => setState(() => _storeOnline = v),
+              ),
             ),
             const SizedBox(height: 4),
 
@@ -170,33 +179,40 @@ class _RetailerDashboardState extends State<RetailerDashboard> {
                 ),
               )
             else
-              ...myProducts.map((p) => Dismissible(
-                key: Key(p.id),
-                direction: DismissDirection.endToStart,
-                background: Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.only(right: 20),
-                  decoration: BoxDecoration(
-                    color: AppColors.red.withAlpha(38),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.red.withAlpha(77)),
+              ...List.generate(myProducts.length, (i) {
+                final p = myProducts[i];
+                return EntranceAnimation(
+                  delay: Duration(milliseconds: 600 + (i * 100)),
+                  offset: const Offset(0, 0.1),
+                  child: Dismissible(
+                    key: Key(p.id),
+                    direction: DismissDirection.endToStart,
+                    background: Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.only(right: 20),
+                      decoration: BoxDecoration(
+                        color: AppColors.red.withAlpha(38),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.red.withAlpha(77)),
+                      ),
+                      alignment: Alignment.centerRight,
+                      child: const Icon(LucideIcons.trash2, color: AppColors.red),
+                    ),
+                    onDismissed: (dir) {
+                      productProvider.removeProduct(p.id);
+                      _snack('${p.name} removed');
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: ProductCard(
+                        product: p,
+                        showRating: true,
+                        onTap: () => Navigator.pushNamed(context, '/add_product'),
+                      ),
+                    ),
                   ),
-                  alignment: Alignment.centerRight,
-                  child: const Icon(LucideIcons.trash2, color: AppColors.red),
-                ),
-                onDismissed: (dir) {
-                  productProvider.removeProduct(p.id);
-                  _snack('${p.name} removed');
-                },
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: ProductCard(
-                    product: p,
-                    showRating: true,
-                    onTap: () => Navigator.pushNamed(context, '/add_product'),
-                  ),
-                ),
-              )),
+                );
+              }),
             const SizedBox(height: 16),
           ]),
         )),

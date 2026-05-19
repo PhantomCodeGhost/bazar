@@ -6,6 +6,7 @@ import '../../models/product.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../widgets/bottom_nav_bar.dart';
+import '../../widgets/entrance_animation.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/category_chip.dart';
@@ -219,16 +220,23 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                         ),
                       )
                     else
-                      ...results.map((p) => ProductCard(
-                        product: p,
-                        showRating: true,
-                        onTap: () => Navigator.pushNamed(
-                            context, '/product_detail', arguments: p),
-                        onAddCart: () {
-                          cart.addProduct(p);
-                          CustomSnackBar.show(context, '${p.name} ${lang.t('added_to_cart')}');
-                        },
-                      )),
+                      ...List.generate(results.length, (i) {
+                        final p = results[i];
+                        return EntranceAnimation(
+                          delay: Duration(milliseconds: 100 * i),
+                          offset: const Offset(0, 0.1),
+                          child: ProductCard(
+                            product: p,
+                            showRating: true,
+                            onTap: () => Navigator.pushNamed(
+                                context, '/product_detail', arguments: p),
+                            onAddCart: () {
+                              cart.addProduct(p);
+                              CustomSnackBar.show(context, '${p.name} ${lang.t('added_to_cart')}');
+                            },
+                          ),
+                        );
+                      }),
                   ],
                 ),
               ),

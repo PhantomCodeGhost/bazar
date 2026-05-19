@@ -1,0 +1,211 @@
+-- ─── 1. FULL CLEANUP ──────────────────────────────────────────────────
+-- Drop tables in reverse dependency order
+DROP TABLE IF EXISTS order_items CASCADE;
+DROP TABLE IF EXISTS orders CASCADE;
+DROP TABLE IF EXISTS saved_products CASCADE;
+DROP TABLE IF EXISTS notifications CASCADE;
+DROP TABLE IF EXISTS products CASCADE;
+DROP TABLE IF EXISTS profiles CASCADE;
+
+-- Drop Enums
+DROP TYPE IF EXISTS order_status CASCADE;
+DROP TYPE IF EXISTS user_role CASCADE;
+
+-- Drop Trigger and Function
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+DROP FUNCTION IF EXISTS public.handle_new_user();
+
+-- Ensure required extension exists
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- ─── 2. ENUMS ──────────────────────────────────────────────────────────
+CREATE TYPE user_role AS ENUM ('customer', 'retailer');
+
+CREATE TYPE order_status AS ENUM (
+  'pending',
+  'accepted',
+  'out_for_delivery',
+  'delivered',
+  'cancelled',
+  'rejected'
+);
+
+-- ─── 3. TABLES ─────────────────────────────────────────────────────────
+
+-- PROFILES (Linked directly to Auth)
+CREATE TABLE profiles (
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  full_name TEXT NOT NULL,
+  phone TEXT,
+  role user_role DEFAULT 'customer' NOT NULL,
+  store_name TEXT,
+  address TEXT,
+  is_visible BOOLEAN DEFAULT TRUE, -- Allows hiding test accounts
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- PRODUCTS
+CREATE TABLE products (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  retailer_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  price NUMERIC NOT NULL,
+  unit TEXT DEFAULT 'kg' NOT NULL,
+  emoji TEXT NOT NULL,
+  description TEXT,
+  stock_quantity NUMERIC DEFAULT 0,
+  gradient_start TEXT DEFAULT '#1a2e0a',
+  gradient_end TEXT DEFAULT '#0d1a06',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ORDERS
+CREATE TABLE orders (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  customer_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  retailer_id UUID REFERENCES profiles(id) ON DELETE SET NULL,
+  total_amount NUMERIC NOT NULL,
+  status order_status DEFAULT 'pending' NOT NULL,
+  delivery_type TEXT CHECK (delivery_type IN ('delivery', 'pickup')),
+  delivery_address TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ORDER ITEMS
+CREATE TABLE order_items (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  order_id UUID REFERENCES orders(id) ON DELETE CASCADE,
+  product_id UUID REFERENCES products(id) ON DELETE SET NULL,
+  quantity NUMERIC NOT NULL,
+  price_at_time NUMERIC NOT NULL,
+  unit TEXT NOT NULL
+);
+
+-- SAVED PRODUCTS
+CREATE TABLE saved_products (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  product_id UUID REFERENCES products(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(user_id, product_id)
+);
+
+-- NOTIFICATIONS
+CREATE TABLE notifications (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  type TEXT DEFAULT 'info',
+  is_read BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ─── 4. ROW LEVEL SECURITY (RLS) ───────────────────────────────────────
+
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE order_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE saved_products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
+
+-- Profiles: Public can only see visible profiles OR their own profile
+CREATE POLICY "Public profiles are viewable if visible"
+ON profiles FOR SELECT
+USING (is_visible = TRUE OR auth.uid() = id);
+
+CREATE POLICY "Users can update their own profile"
+ON profiles FOR UPDATE
+USING (auth.uid() = id);
+
+-- Products
+CREATE POLICY "Products are viewable by everyone"
+ON products FOR SELECT USING (true);
+
+CREATE POLICY "Retailers can manage their own products"
+ON products FOR ALL USING (auth.uid() = retailer_id);
+
+-- Orders
+CREATE POLICY "Customers can see their own orders"
+ON orders FOR SELECT USING (auth.uid() = customer_id);
+
+CREATE POLICY "Retailers can see orders placed at their store"
+ON orders FOR SELECT USING (auth.uid() = retailer_id);
+
+CREATE POLICY "Customers can place orders"
+ON orders FOR INSERT WITH CHECK (auth.uid() = customer_id);
+
+CREATE POLICY "Retailers can update order status"
+ON orders FOR UPDATE USING (auth.uid() = retailer_id);
+
+-- Order Items
+CREATE POLICY "Viewable by customer or retailer"
+ON order_items FOR SELECT USING (
+  EXISTS (
+    SELECT 1 FROM orders WHERE id = order_id 
+    AND (customer_id = auth.uid() OR retailer_id = auth.uid())
+  )
+);
+
+CREATE POLICY "Insertable by customer"
+ON order_items FOR INSERT WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM orders WHERE id = order_id 
+    AND customer_id = auth.uid()
+  )
+);
+
+-- Saved Products
+CREATE POLICY "Users can view their own saves"
+ON saved_products FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can manage their own saves"
+ON saved_products FOR ALL USING (auth.uid() = user_id);
+
+-- Notifications
+CREATE POLICY "Users can view their own notifications"
+ON notifications FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can update their own notifications"
+ON notifications FOR UPDATE USING (auth.uid() = user_id);
+
+-- ─── 5. AUTO-PROFILE CREATION TRIGGER (FAIL-SAFE) ────────────────────
+
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger AS $$
+DECLARE
+  passed_role text;
+BEGIN
+  passed_role := new.raw_user_meta_data->>'role';
+
+  INSERT INTO public.profiles (
+    id,
+    full_name,
+    role,
+    store_name,
+    address
+  )
+  VALUES (
+    new.id,
+    COALESCE(new.raw_user_meta_data->>'full_name', 'User'),
+    CASE 
+      WHEN passed_role = 'retailer' THEN 'retailer'::user_role
+      ELSE 'customer'::user_role
+    END,
+    new.raw_user_meta_data->>'store_name',
+    new.raw_user_meta_data->>'address'
+  );
+
+  RETURN new;
+EXCEPTION WHEN OTHERS THEN
+  -- Prevents signup from completely failing if profile insert errors
+  RETURN new; 
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+CREATE TRIGGER on_auth_user_created
+AFTER INSERT ON auth.users
+FOR EACH ROW
+EXECUTE PROCEDURE public.handle_new_user();

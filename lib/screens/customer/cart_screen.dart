@@ -6,6 +6,7 @@ import '../../providers/cart_provider.dart';
 import '../../providers/language_provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../widgets/bottom_nav_bar.dart';
+import '../../widgets/entrance_animation.dart';
 import '../../widgets/primary_button.dart';
 
 class CartScreen extends StatelessWidget {
@@ -77,17 +78,21 @@ class CartScreen extends StatelessWidget {
                         child: Column(children: [
                           ...List.generate(cart.items.length, (i) {
                             final item = cart.items[i];
-                            return _CartItemCard(
-                              emoji: item.product.emoji,
-                              name: item.product.name,
-                              store: item.product.storeName,
-                              price: item.total,
-                              qty: item.quantity,
-                              gradientStart: item.product.gradientStart,
-                              gradientEnd: item.product.gradientEnd,
-                              onInc: () => cart.increment(i),
-                              onDec: () => cart.decrement(i),
-                              onRemove: () => cart.removeAt(i),
+                            return EntranceAnimation(
+                              delay: Duration(milliseconds: 100 * i),
+                              offset: const Offset(0, 0.1),
+                              child: _CartItemCard(
+                                emoji: item.product.emoji,
+                                name: item.product.name,
+                                store: item.product.storeName,
+                                price: item.total,
+                                qty: item.quantity,
+                                gradientStart: item.product.gradientStart,
+                                gradientEnd: item.product.gradientEnd,
+                                onInc: () => cart.increment(i),
+                                onDec: () => cart.decrement(i),
+                                onRemove: () => cart.removeAt(i),
+                              ),
                             );
                           }),
                           const SizedBox(height: 4),

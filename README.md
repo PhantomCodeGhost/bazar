@@ -1,3 +1,3 @@
-# bazar_online
+# Farm Fresh
 
-A new Flutter project.
+India's Multi-Language Digital Marketplace. Built with Flutter & Supabase.

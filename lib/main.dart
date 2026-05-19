@@ -54,11 +54,11 @@ void main() async {
     statusBarIconBrightness: Brightness.light,
     systemNavigationBarColor: Color(0xFF121212),
   ));
-  runApp(const BazarOnlineApp());
+  runApp(const FarmFreshApp());
 }
 
-class BazarOnlineApp extends StatelessWidget {
-  const BazarOnlineApp({super.key});
+class FarmFreshApp extends StatelessWidget {
+  const FarmFreshApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +74,7 @@ class BazarOnlineApp extends StatelessWidget {
       child: Consumer<ThemeProvider>(
         builder: (context, theme, child) {
           return MaterialApp(
-            title: 'Bazar Online',
+            title: 'Farm Fresh',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.themeData,
             initialRoute: '/',

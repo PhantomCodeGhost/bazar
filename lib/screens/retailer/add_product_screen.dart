@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../theme/app_colors.dart';
@@ -9,7 +8,6 @@ import '../../models/product.dart';
 import '../../providers/product_provider.dart';
 import '../../providers/auth_provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:image_picker/image_picker.dart';
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key});
@@ -20,7 +18,7 @@ class AddProductScreen extends StatefulWidget {
 class _AddProductScreenState extends State<AddProductScreen> {
   bool _delivery = true;
   bool _pickup = true;
-  XFile? _imageFile;
+  String _selectedEmoji = '🥬';
 
   final _nameController = TextEditingController();
   final _priceController = TextEditingController();
@@ -33,6 +31,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final List<String> _categories = ['Vegetables', 'Fruits', 'Grains', 'Dairy', 'Pulses', 'Herbs'];
   final List<String> _units = ['kg', 'dozen', 'litre', 'piece', '250g', '500g', 'bunch'];
 
+  final Map<String, List<String>> _categoryEmojis = {
+    'Vegetables': ['🥬', '🍅', '🧅', '🥔', '🌶️', '🥦', '🧄', '🥕', '🥒', '🌽', '🎋', '🫛', '🍆', '🎃', '🍄', '🥜', '🫚', '🫑', '🥗'],
+    'Fruits': ['🥭', '🍌', '🍏', '🍎', '🍉', '🫐', '🥥', '🍇', '🍈', '🍋', '🍓', '🍒', '🍑', '🍍', '🥝', '🍊', '🍐', '🥑'],
+    'Grains': ['🌾', '🫘', '🍞', '🥨', '🥐', '🥯'],
+    'Dairy': ['🥛', '🧀', '🧈', '🍦', '🥛', '🍼'],
+    'Pulses': ['🫘', '🍚', '🍜', '🥣'],
+    'Herbs': ['🌿', '🍃', '🌱', '🌵', '☘️', '🎋'],
+  };
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -42,26 +49,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
     super.dispose();
   }
 
-  Future<void> _handleAddPhoto() async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? image = await picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
-    
-    if (image != null) {
-      setState(() => _imageFile = image);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Photo selected!', style: TextStyle(color: AppColors.snackText)),
-            backgroundColor: AppColors.snackBg,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+    final emojis = _categoryEmojis[_selectedCategory] ?? _categoryEmojis['Vegetables']!;
+    
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(child: Column(children: [
@@ -77,28 +68,50 @@ class _AddProductScreenState extends State<AddProductScreen> {
         Expanded(child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // Image upload
-            GestureDetector(
-              onTap: _handleAddPhoto,
-              child: Container(
-                height: 120, width: double.infinity,
-                decoration: BoxDecoration(
-                  color: AppColors.card, 
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _imageFile != null ? AppColors.green : AppColors.border, width: 1.5),
-                  image: _imageFile != null 
-                    ? DecorationImage(image: FileImage(File(_imageFile!.path)), fit: BoxFit.cover, opacity: 0.4) 
-                    : null,
-                ),
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(_imageFile != null ? LucideIcons.check : LucideIcons.camera, size: 24, color: _imageFile != null ? AppColors.green : AppColors.greyDim),
-                  const SizedBox(width: 10),
-                  Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(_imageFile != null ? 'Photo Selected' : 'Tap to add product photo', style: AppTheme.bodySM.copyWith(color: _imageFile != null ? AppColors.green : AppColors.white)),
-                    if (_imageFile == null) Text('JPG or PNG · Max 5MB', style: AppTheme.tiny.copyWith(fontSize: 9.5)),
-                    if (_imageFile != null) Text('Tap again to change', style: AppTheme.tiny.copyWith(fontSize: 9.5, color: AppColors.green)),
-                  ]),
-                ])),
+            // Emoji Selection instead of image
+            Text('SELECT ICON', style: AppTheme.label),
+            const SizedBox(height: 10),
+            Container(
+              height: 140,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: GridView.builder(
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 6,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
+                      ),
+                      itemCount: emojis.length,
+                      itemBuilder: (context, i) {
+                        final e = emojis[i];
+                        final isSelected = _selectedEmoji == e;
+                        return GestureDetector(
+                          onTap: () => setState(() => _selectedEmoji = e),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            decoration: BoxDecoration(
+                              color: isSelected ? AppColors.greenAlpha(0.2) : AppColors.cardHi,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: isSelected ? AppColors.green : AppColors.border,
+                                width: isSelected ? 1.5 : 1,
+                              ),
+                            ),
+                            child: Center(child: Text(e, style: const TextStyle(fontSize: 20))),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             Text('PRODUCT NAME', style: AppTheme.label), const SizedBox(height: 8),
@@ -107,7 +120,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
             Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('CATEGORY', style: AppTheme.label), const SizedBox(height: 8),
-                _dropdown(LucideIcons.folder, _selectedCategory, _categories, (v) => setState(() => _selectedCategory = v!)),
+                _dropdown(LucideIcons.folder, _selectedCategory, _categories, (v) {
+                  setState(() {
+                    _selectedCategory = v!;
+                    _selectedEmoji = _categoryEmojis[_selectedCategory]![0];
+                  });
+                }),
               ])),
               const SizedBox(width: 8),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -134,7 +152,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             Text('SELLING OPTIONS', style: AppTheme.label), const SizedBox(height: 8),
             ToggleRow(iconData: LucideIcons.truck, label: 'Online Delivery', isOn: _delivery, onChanged: (v) => setState(() => _delivery = v)),
             ToggleRow(iconData: LucideIcons.store, label: 'In-Store Pickup', isOn: _pickup, onChanged: (v) => setState(() => _pickup = v)),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             PrimaryButton(icon: LucideIcons.check, label: 'Add Product', fontSize: 12,
               onTap: () {
                 if (_nameController.text.isEmpty) return;
@@ -145,7 +163,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   name: _nameController.text,
                   price: double.tryParse(_priceController.text) ?? 0,
                   unit: _selectedUnit,
-                  emoji: _selectedCategory == 'Vegetables' ? '🥬' : (_selectedCategory == 'Fruits' ? '🍎' : '🌾'),
+                  emoji: _selectedEmoji,
                   storeName: auth.storeName,
                   distance: 0.0,
                   category: _selectedCategory,
@@ -159,7 +177,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 );
                 Navigator.pop(context);
               }),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
           ]),
         )),
       ])),
