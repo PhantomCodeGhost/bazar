@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bazar Online — UI Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #090909;
+  --card:     #121212;
+  --cardhi:   #1c1c1c;
+  --border:   #242424;
+  --green:    #00e676;
+  --teal:     #64ffda;
+  --amber:    #ffd740;
+  --red:      #ff1744;
+  --white:    #ffffff;
+  --grey:     #9e9e9e;
+  --greydim:  #424242;
+  --page-bg:  #0d0f0e;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--page-bg);
+  font-family: 'DM Mono', monospace;
+  color: var(--white);
+  min-height: 100vh;
+  padding: 60px 40px 100px;
+}
+
+/* ── Page header ──────────────────────────────────────── */
+.page-header { text-align: center; margin-bottom: 72px; }
+.page-header .eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; color: var(--green);
+  text-transform: uppercase; margin-bottom: 16px; opacity: 0.8;
+}
+.page-header h1 {
+  font-family: 'Syne', sans-serif; font-size: 52px; font-weight: 800;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, var(--green) 0%, var(--teal) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; line-height: 1.1;
+}
+.page-header p { margin-top: 14px; color: var(--grey); font-size: 14px; letter-spacing: 0.5px; }
+
+/* ── Grid of phones ───────────────────────────────────── */
+.screens-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 56px 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ── Screen label ─────────────────────────────────────── */
+.screen-wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.screen-label {
+  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2.5px;
+  color: var(--greydim); text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px;
+}
+.screen-label::before {
+  content: ''; display: inline-block; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--green);
+}
+
+/* ── Phone shell ──────────────────────────────────────── */
+.phone {
+  width: 320px; height: 640px; border-radius: 44px;
+  border: 2px solid #2a2a2a; background: var(--bg);
+  overflow: hidden; position: relative;
+  box-shadow: 0 0 0 1px #111, 0 40px 80px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.phone::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 40px;
+  background: rgba(0,0,0,0.3); z-index: 10;
+}
+.status-bar {
+  position: absolute; top: 0; left: 0; right: 0; height: 40px;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 22px; z-index: 20; font-size: 11px; font-weight: 500; color: var(--white);
+}
+.status-bar .time { font-family: 'DM Mono', monospace; }
+.status-bar .icons { display: flex; gap: 4px; align-items: center; font-size: 10px; }
+.notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 28px; background: #000;
+  border-radius: 0 0 18px 18px; z-index: 30;
+}
+.screen {
+  position: absolute; top: 40px; left: 0; right: 0; bottom: 0;
+  overflow: hidden; background: var(--bg);
+}
+
+/* ── Shared UI atoms ──────────────────────────────────── */
+.s-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; }
+.s-field {
+  background: var(--cardhi); border: 1px solid var(--border); border-radius: 12px;
+  padding: 13px 14px; display: flex; align-items: center; gap: 10px;
+  color: var(--grey); font-size: 13px; margin-bottom: 10px;
+}
+.s-field-active { border-color: var(--green); }
+.s-field-icon { font-size: 14px; }
+.s-btn {
+  width: 100%; padding: 14px; border-radius: 14px; border: none;
+  background: var(--green); color: #000; font-family: 'DM Mono', monospace;
+  font-size: 13px; font-weight: 500; letter-spacing: 0.5px; text-align: center;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 4px 20px rgba(0,230,118,0.25);
+}
+.s-btn-out { background: transparent; border: 1.5px solid var(--green); color: var(--green); box-shadow: none; }
+.s-btn-red { background: var(--red); color: #fff; box-shadow: 0 4px 20px rgba(255,23,68,0.25); }
+.s-row { display: flex; align-items: center; gap: 10px; }
+.s-icon { font-size: 15px; width: 20px; text-align: center; }
+.s-label { font-size: 9px; letter-spacing: 1.8px; color: var(--grey); text-transform: uppercase; margin-bottom: 8px; font-weight: 500; }
+.s-grey { color: var(--grey); }
+.s-green { color: var(--green); }
+.s-teal { color: var(--teal); }
+.s-amber { color: var(--amber); }
+.s-red { color: var(--red); }
+.s-white { color: var(--white); }
+.s-dim { color: var(--greydim); }
+.s-bold { font-weight: 600; }
+.s-sm { font-size: 11px; }
+.s-xs { font-size: 10px; }
+.s-lg { font-size: 20px; }
+.s-xl { font-size: 26px; font-weight: 700; }
+
+.conf-badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 600; }
+.conf-green { background: rgba(0,230,118,.12); border: 1px solid rgba(0,230,118,.4); color: var(--green); }
+.conf-amber { background: rgba(255,215,64,.12); border: 1px solid rgba(255,215,64,.4); color: var(--amber); }
+.conf-red   { background: rgba(255,23,68,.12);  border: 1px solid rgba(255,23,68,.4);  color: var(--red); }
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+.mb4  { margin-bottom: 4px; }
+.mb6  { margin-bottom: 6px; }
+.mb8  { margin-bottom: 8px; }
+.mb10 { margin-bottom: 10px; }
+.mb12 { margin-bottom: 12px; }
+.mb14 { margin-bottom: 14px; }
+.mb16 { margin-bottom: 16px; }
+.mb20 { margin-bottom: 20px; }
+.p16  { padding: 16px; }
+
+.appbar { display: flex; align-items: center; padding: 8px 14px; gap: 6px; height: 44px; }
+.appbar-back { font-size: 18px; color: var(--grey); }
+.appbar-title { font-size: 15px; font-weight: 600; color: var(--white); }
+.appbar-action { margin-left: auto; font-size: 16px; color: var(--grey); }
+
+.avatar {
+  width: 68px; height: 68px; border-radius: 50%;
+  background: linear-gradient(135deg, rgba(0,230,118,.65), rgba(100,255,218,.65));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 700; color: #000; margin: 0 auto;
+}
+
+.scan-item {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 10px 12px; margin-bottom: 8px;
+}
+.scan-del { font-size: 14px; color: var(--greydim); margin-left: auto; flex-shrink: 0; }
+
+.scroll-hint { font-size: 9px; color: var(--greydim); letter-spacing: 1px; text-align: center; margin-top: 12px; text-transform: uppercase; }
+
+/* ── Bazar Online Components ──────────────────────────── */
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 56px;
+  background: var(--card); border-top: 1px solid var(--border);
+  display: flex; align-items: center; z-index: 100;
+}
+.nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; flex: 1; height: 100%; }
+.nav-icon { font-size: 17px; color: var(--greydim); }
+.nav-lbl { font-size: 7.5px; letter-spacing: 0.5px; color: var(--greydim); text-transform: uppercase; }
+.nav-item.active .nav-icon { color: var(--green); }
+.nav-item.active .nav-lbl { color: var(--green); }
+.nav-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--green); margin: 0 auto; }
+
+/* Search bar */
+.search-bar {
+  background: var(--cardhi); border: 1px solid var(--border); border-radius: 14px;
+  padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+  color: var(--grey); font-size: 12px; margin-bottom: 12px;
+}
+.search-bar.active { border-color: var(--green); color: var(--white); }
+
+/* Category chips */
+.cat-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 12px; scrollbar-width: none; }
+.cat-chip {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 12px; border-radius: 20px; font-size: 10px;
+  background: var(--card); border: 1px solid var(--border); color: var(--grey); white-space: nowrap;
+}
+.cat-chip.active { background: rgba(0,230,118,.08); border-color: rgba(0,230,118,.4); color: var(--green); }
+
+/* Product list item */
+.product-item {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 10px 12px; margin-bottom: 8px;
+}
+.product-thumb {
+  width: 56px; height: 56px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+.product-info { flex: 1; min-width: 0; }
+.product-name { font-size: 12px; font-weight: 600; color: var(--white); margin-bottom: 3px; }
+.product-price { font-size: 14px; font-weight: 700; color: var(--green); margin-bottom: 4px; }
+.product-meta { font-size: 9.5px; color: var(--grey); }
+
+/* Availability badge */
+.badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 20px; font-size: 9px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; }
+.badge-in  { background: rgba(0,230,118,.1); border: 1px solid rgba(0,230,118,.35); color: var(--green); }
+.badge-out { background: rgba(255,23,68,.1); border: 1px solid rgba(255,23,68,.35); color: var(--red); }
+.badge-low { background: rgba(255,215,64,.1); border: 1px solid rgba(255,215,64,.35); color: var(--amber); }
+
+/* Language grid */
+.lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.lang-pill {
+  padding: 12px 10px; border-radius: 14px; background: var(--card);
+  border: 1px solid var(--border); text-align: center; cursor: pointer;
+}
+.lang-pill.selected { background: rgba(0,230,118,.08); border-color: rgba(0,230,118,.5); }
+.lang-native { font-size: 14px; font-weight: 600; color: var(--white); margin-bottom: 2px; }
+.lang-pill.selected .lang-native { color: var(--green); }
+.lang-en { font-size: 9px; letter-spacing: 1px; color: var(--greydim); text-transform: uppercase; }
+.lang-pill.selected .lang-en { color: rgba(0,230,118,.6); }
+
+/* Role cards */
+.role-card {
+  background: var(--card); border: 1.5px solid var(--border); border-radius: 18px;
+  padding: 18px 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px;
+}
+.role-card.selected { border-color: rgba(0,230,118,.6); background: rgba(0,230,118,.04); }
+.role-icon { font-size: 30px; }
+.role-info { flex: 1; }
+.role-title { font-size: 14px; font-weight: 600; color: var(--white); margin-bottom: 3px; }
+.role-desc { font-size: 10px; color: var(--grey); line-height: 1.5; }
+.role-check { margin-left: auto; font-size: 16px; color: var(--green); }
+
+/* Cart item */
+.cart-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 10px 12px; margin-bottom: 8px;
+}
+.cart-thumb { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.cart-qty { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
+.qty-btn { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); background: var(--cardhi); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--green); }
+.qty-val { font-size: 12px; font-weight: 600; color: var(--white); min-width: 14px; text-align: center; }
+
+/* Stat cards row */
+.stats-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 10px; flex: 1; text-align: center; }
+.stat-val { font-size: 18px; font-weight: 700; }
+.stat-lbl { font-size: 8px; color: var(--grey); letter-spacing: 0.8px; text-transform: uppercase; margin-top: 3px; }
+
+/* Promo banner */
+.promo-banner {
+  background: linear-gradient(135deg, rgba(0,230,118,.12), rgba(100,255,218,.07));
+  border: 1px solid rgba(0,230,118,.25); border-radius: 16px;
+  padding: 13px 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+}
+
+/* Info banner */
+.info-banner { border-radius: 13px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.info-banner.success { background: rgba(0,230,118,.08); border: 1px solid rgba(0,230,118,.3); }
+.info-banner.warning { background: rgba(255,215,64,.08); border: 1px solid rgba(255,215,64,.3); }
+.info-banner.error   { background: rgba(255,23,68,.08);  border: 1px solid rgba(255,23,68,.3); }
+
+/* Toggle row */
+.toggle-row { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; margin-bottom: 8px; }
+.toggle { width: 36px; height: 20px; border-radius: 10px; background: rgba(0,230,118,.25); border: 1px solid rgba(0,230,118,.5); position: relative; margin-left: auto; flex-shrink: 0; }
+.toggle::after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--green); top: 2px; right: 2px; box-shadow: 0 0 4px rgba(0,230,118,.5); }
+.toggle.off { background: var(--cardhi); border-color: var(--border); }
+.toggle.off::after { background: var(--greydim); left: 2px; right: auto; box-shadow: none; }
+
+/* Delivery option */
+.delivery-opt { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+.delivery-opt.selected { border-color: rgba(0,230,118,.5); background: rgba(0,230,118,.04); }
+.radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--greydim); flex-shrink: 0; }
+.radio.on { border-color: var(--green); background: radial-gradient(circle, var(--green) 40%, transparent 40%); }
+
+/* Filter chip */
+.filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 10px; scrollbar-width: none; }
+.filter-chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 20px; font-size: 10px; border: 1px solid var(--border); background: var(--cardhi); color: var(--grey); }
+.filter-chip.on { background: rgba(0,230,118,.1); border-color: rgba(0,230,118,.4); color: var(--green); }
+
+/* Order item */
+.order-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+
+/* Notification item */
+.notif-item { display: flex; gap: 10px; align-items: flex-start; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 8px; }
+.notif-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.notif-unread { width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-top: 5px; flex-shrink: 0; box-shadow: 0 0 6px rgba(0,230,118,.6); }
+
+/* Skeleton loader */
+.skel-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+.skel { border-radius: 6px; background: linear-gradient(90deg, #1a1a1a 0%, #2a2a2a 50%, #1a1a1a 100%); background-size: 300px 100%; animation: shimmer 1.5s infinite linear; }
+@keyframes shimmer { 0% { background-position: -300px 0; } 100% { background-position: 300px 0; } }
+
+/* Success circle */
+.success-circle {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: rgba(0,230,118,.12); border: 2px solid rgba(0,230,118,.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; margin: 0 auto 16px;
+  box-shadow: 0 0 24px rgba(0,230,118,.2);
+}
+
+/* Home app bar */
+.home-bar {
+  display: flex; align-items: center; padding: 8px 14px 6px; gap: 8px; height: 52px;
+}
+.home-bar-left { display: flex; flex-direction: column; flex: 1; }
+.home-bar-greeting { font-size: 10px; color: var(--grey); letter-spacing: 0.5px; }
+.home-bar-loc { font-size: 12px; font-weight: 600; color: var(--white); display: flex; align-items: center; gap: 4px; }
+.home-bar-icons { display: flex; gap: 10px; align-items: center; }
+.icon-btn { width: 32px; height: 32px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 14px; position: relative; }
+.notif-badge { position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--green); border: 1px solid var(--bg); box-shadow: 0 0 4px rgba(0,230,118,.5); }
+
+/* Page footer */
+.page-footer { text-align: center; margin-top: 80px; padding-top: 40px; border-top: 1px solid var(--border); }
+.page-footer p { font-size: 11px; color: var(--greydim); letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="eyebrow">UI Documentation · v1.0.0 · Flutter 3.x · Cross-Platform</div>
+  <h1>🛒 Bazar Online</h1>
+  <p>India's Multi-Language Digital Marketplace · Customer &amp; Retailer/Farmer Platform · 18 Screens</p>
+</header>
+
+<div class="screens-grid">
+
+
+<!-- ══════════════════════════════════════════════════════
+     01. SPLASH
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">01 — Splash Screen</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons">▲ ◆ ▐▐ 🔋</span>
+    </div>
+    <div class="screen" style="display:flex;align-items:center;justify-content:center;">
+      <div style="position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(0,230,118,.13) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-60%);"></div>
+      <div style="text-align:center;">
+        <div style="width:92px;height:92px;border-radius:50%;background:var(--card);border:2px solid rgba(0,230,118,.35);margin:0 auto 22px;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 0 36px rgba(0,230,118,.2);">🛒</div>
+        <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:3px;background:linear-gradient(135deg,var(--green),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Bazar Online</div>
+        <div style="font-size:10px;color:var(--grey);letter-spacing:2.5px;margin-top:6px;text-transform:uppercase;">India's Digital Market</div>
+        <div style="font-size:9px;color:var(--greydim);letter-spacing:1.5px;margin-top:3px;">बाज़ार · बाजार · Bazaar</div>
+        <div style="margin-top:52px;display:flex;align-items:center;justify-content:center;gap:5px;">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--green);"></div>
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--green);opacity:.5;"></div>
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--green);opacity:.25;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:9px;color:var(--greydim);letter-spacing:1px;text-align:center;margin-top:4px;text-transform:uppercase;">Loading · Auth Check</div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     02. LANGUAGE SELECT
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">02 — Language Selection</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons">▲ ◆ ▐▐ 🔋</span>
+    </div>
+    <div class="screen" style="padding:20px 20px;overflow-y:auto;">
+      <div style="margin-top:20px;margin-bottom:24px;text-align:center;">
+        <div style="font-size:9px;letter-spacing:2.5px;color:var(--green);text-transform:uppercase;margin-bottom:10px;opacity:.8;">Step 1 of 2</div>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--white);margin-bottom:4px;">Choose Language</div>
+        <div style="font-size:13px;color:var(--grey);">भाषा चुनें · ভাষা নির্বাচন করুন</div>
+      </div>
+      <div class="lang-grid">
+        <div class="lang-pill selected">
+          <div class="lang-native">English</div>
+          <div class="lang-en">ENGLISH</div>
+        </div>
+        <div class="lang-pill">
+          <div class="lang-native">हिंदी</div>
+          <div class="lang-en">HINDI</div>
+        </div>
+        <div class="lang-pill">
+          <div class="lang-native">मराठी</div>
+          <div class="lang-en">MARATHI</div>
+        </div>
+        <div class="lang-pill">
+          <div class="lang-native">বাংলা</div>
+          <div class="lang-en">BENGALI</div>
+        </div>
+        <div class="lang-pill">
+          <div class="lang-native">தமிழ்</div>
+          <div class="lang-en">TAMIL</div>
+        </div>
+        <div class="lang-pill">
+          <div class="lang-native">తెలుగు</div>
+          <div class="lang-en">TELUGU</div>
+        </div>
+        <div class="lang-pill">
+          <div class="lang-native">ગુજ</div>
+          <div class="lang-en">GUJARATI</div>
+        </div>
+        <div class="lang-pill">
+          <div class="lang-native">ಕನ್ನಡ</div>
+          <div class="lang-en">KANNADA</div>
+        </div>
+      </div>
+      <div class="s-btn" style="font-size:12px;padding:13px;">Continue →</div>
+      <div style="text-align:center;margin-top:10px;font-size:9px;color:var(--greydim);letter-spacing:.5px;">You can change this anytime in settings</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     03. ROLE SELECT
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">03 — Role Selection</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons">▲ ◆ ▐▐ 🔋</span>
+    </div>
+    <div class="screen" style="padding:16px 20px;overflow-y:auto;">
+      <div style="margin-top:20px;margin-bottom:28px;text-align:center;">
+        <div style="font-size:9px;letter-spacing:2.5px;color:var(--green);text-transform:uppercase;margin-bottom:10px;opacity:.8;">Step 2 of 2</div>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--white);margin-bottom:4px;">I am a…</div>
+        <div style="font-size:11px;color:var(--grey);">Choose your role to get started</div>
+      </div>
+      <div class="role-card selected">
+        <div class="role-icon">🛒</div>
+        <div class="role-info">
+          <div class="role-title">Customer</div>
+          <div class="role-desc">Browse & buy products from local stores and farmers near you</div>
+        </div>
+        <div class="role-check">✓</div>
+      </div>
+      <div class="role-card">
+        <div class="role-icon">🌾</div>
+        <div class="role-info">
+          <div class="role-title">Retailer / Farmer</div>
+          <div class="role-desc">List your products, manage inventory &amp; reach customers online</div>
+        </div>
+        <div style="margin-left:auto;font-size:16px;color:var(--greydim);">○</div>
+      </div>
+      <div style="margin-top:8px;" class="s-btn" style="font-size:12px;padding:13px;">Get Started →</div>
+      <div style="text-align:center;margin-top:10px;font-size:10px;color:var(--grey);">Already have an account? <span style="color:var(--green);">Login</span></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     04. LOGIN
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">04 — Login</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons">▲ ◆ ▐▐ 🔋</span>
+    </div>
+    <div class="screen" style="padding:16px 20px;overflow-y:auto;padding-top:48px;">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--card);border:1px solid rgba(0,230,118,.3);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 20px;">🛒</div>
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--white);margin-bottom:4px;">Welcome back</div>
+      <div style="font-size:11px;color:var(--grey);margin-bottom:24px;">Sign in to your account</div>
+
+      <div class="s-label">MOBILE / EMAIL</div>
+      <div class="s-field mb10">
+        <span class="s-field-icon">📱</span>
+        <span>+91 98765 43210</span>
+      </div>
+      <div class="s-label">PASSWORD</div>
+      <div class="s-field s-field-active mb16">
+        <span class="s-field-icon">🔒</span>
+        <span style="color:var(--white);">••••••••</span>
+        <span style="margin-left:auto;font-size:12px;color:var(--green);">👁</span>
+      </div>
+      <div style="text-align:right;margin-bottom:16px;font-size:10px;color:var(--green);">Forgot password?</div>
+      <div class="s-btn mb10" style="font-size:12px;padding:13px;">🔑 Login</div>
+      <div class="s-btn s-btn-out" style="font-size:12px;padding:12px;">📱 Login with OTP</div>
+      <div style="text-align:center;margin-top:16px;font-size:10px;color:var(--grey);">New here? <span style="color:var(--green);">Create Account</span></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     05. CUSTOMER HOME
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">05 — Customer Home</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons">▲ ◆ ▐▐ 🔋</span>
+    </div>
+    <div class="screen">
+      <!-- Home App Bar -->
+      <div class="home-bar">
+        <div class="home-bar-left">
+          <div class="home-bar-greeting">Good morning, Priya 👋</div>
+          <div class="home-bar-loc">📍 Pune, MH <span style="font-size:9px;color:var(--green);">▾</span></div>
+        </div>
+        <div class="home-bar-icons">
+          <div class="icon-btn">🌐</div>
+          <div class="icon-btn">🔔<div class="notif-badge"></div></div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div style="padding:0 14px;overflow-y:auto;height:calc(100% - 52px - 56px);">
+        <!-- Search -->
+        <div class="search-bar">
+          <span style="font-size:14px;color:var(--green);">🔍</span>
+          <span>Search vegetables, grains, fruits…</span>
+        </div>
+
+        <!-- Category chips -->
+        <div class="cat-row">
+          <div class="cat-chip active">🥬 All</div>
+          <div class="cat-chip">🌾 Grains</div>
+          <div class="cat-chip">🍎 Fruits</div>
+          <div class="cat-chip">🥛 Dairy</div>
+          <div class="cat-chip">🧅 Pulses</div>
+          <div class="cat-chip">🌿 Herbs</div>
+        </div>
+
+        <!-- Promo banner -->
+        <div class="promo-banner">
+          <div style="font-size:28px;">🎉</div>
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:600;color:var(--green);">Fresh Harvest Sale!</div>
+            <div style="font-size:10px;color:var(--teal);">Up to 30% off on seasonal vegs</div>
+          </div>
+          <div style="font-size:10px;color:var(--green);font-weight:600;">Shop →</div>
+        </div>
+
+        <!-- Nearby Products -->
+        <div class="s-label" style="margin-bottom:8px;">NEARBY PRODUCTS</div>
+
+        <div class="product-item">
+          <div class="product-thumb" style="background:linear-gradient(135deg,#1a2e0a,#0d1a06);">🍅</div>
+          <div class="product-info">
+            <div class="product-name">Fresh Tomatoes</div>
+            <div class="product-price">₹40 <span style="font-size:9px;color:var(--grey);font-weight:400;">/kg</span></div>
+            <div class="product-meta">📍 Ramesh Farm · 2.3 km</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+            <div class="badge badge-in">● In Stock</div>
+            <div style="font-size:9px;background:var(--green);color:#000;padding:4px 8px;border-radius:8px;font-weight:600;">+ Cart</div>
+          </div>
+        </div>
+
+        <div class="product-item">
+          <div class="product-thumb" style="background:linear-gradient(135deg,#1e1a0d,#0f0d07);">🌾</div>
+          <div class="product-info">
+            <div class="product-name">Basmati Rice</div>
+            <div class="product-price">₹65 <span style="font-size:9px;color:var(--grey);font-weight:400;">/kg</span></div>
+            <div class="product-meta">📍 Patel Kirana · 1.1 km</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+            <div class="badge badge-in">● In Stock</div>
+            <div style="font-size:9px;background:var(--green);color:#000;padding:4px 8px;border-radius:8px;font-weight:600;">+ Cart</div>
+          </div>
+        </div>
+
+        <div class="product-item">
+          <div class="product-thumb" style="background:linear-gradient(135deg,#1a0e2e,#0d0718);">🧅</div>
+          <div class="product-info">
+            <div class="product-name">Red Onions</div>
+            <div class="product-price">₹28 <span style="font-size:9px;color:var(--grey);font-weight:400;">/kg</span></div>
+            <div class="product-meta">📍 Singh Store · 0.8 km</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+            <div class="badge badge-low">⚡ Low Stock</div>
+            <div style="font-size:9px;background:var(--green);color:#000;padding:4px 8px;border-radius:8px;font-weight:600;">+ Cart</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Nav -->
+      <div class="bottom-nav">
+        <div class="nav-item active">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-lbl">Home</span>
+          <div class="nav-dot"></div>
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">⊞</span>
+          <span class="nav-lbl">Browse</span>
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🛒</span>
+          <span class="nav-lbl">Cart</span>
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🔔</span>
+          <span class="nav-lbl">Alerts</span>
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">👤</span>
+          <span class="nav-lbl">Profile</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     06. SEARCH RESULTS & FILTER
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">06 — Search Results</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons">▲ ◆ ▐▐ 🔋</span>
+    </div>
+    <div class="screen">
+      <div class="appbar">
+        <span class="appbar-back">‹</span>
+        <div style="flex:1;background:var(--cardhi);border:1px solid rgba(0,230,118,.4);border-radius:12px;padding:7px 12px;display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--green);">🔍</span>
+          <span style="font-size:12px;color:var(--white);">tomatoes</span>
+          <span style="margin-left:auto;font-size:11px;color:var(--greydim);">✕</span>
+        </div>
+        <span style="font-size:13px;color:var(--green);">⊟</span>
+      </div>
+
+      <div style="padding:0 14px;overflow-y:auto;height:calc(100% - 44px - 56px);">
+        <!-- Filter chips -->
+        <div class="filter-row">
+          <div class="filter-chip on">⚡ Nearby</div>
+          <div class="filter-chip on">₹ Low Price</div>
+          <div class="filter-chip">✓ In Stock</div>
+          <div class="filter-chip">🌾 Organic</div>
+          <div class="filter-chip">⭐ 4.0+</div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-size:10px;color:var(--grey);">12 results for <span style="color:var(--white);">"tomatoes"</span></div>
+          <div style="font-size:9px;color:var(--green);">Sort ↕</div>
+        </div>
+
+        <div class="product-item">
+          <div class="product-thumb" style="background:linear-gradient(135deg,#1a2e0a,#0d1a06);">🍅</div>
+          <div class="product-info">
+            <div class="product-name">Country Tomatoes</div>
+            <div class="product-price">₹35 <span style="font-size:9px;color:var(--grey);font-weight:400;">/kg</span></div>
+            <div class="product-meta">📍 Ramesh Farm · 2.3 km · ⭐ 4.5</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+            <div class="badge badge-in">● In Stock</div>
+            <div style="font-size:9px;background:var(--green);color:#000;padding:4px 8px;border-radius:8px;font-weight:600;">+ Cart</div>
+          </div>
+        </div>
+
+        <div class="product-item">
+          <div class="product-thumb" style="background:linear-gradient(135deg,#2e1a0a,#1a0d06);">🍅</div>
+          <div class="product-info">
+            <div class="product-name">Hybrid Tomatoes</div>
+            <div class="product-price">₹42 <span style="font-size:9px;color:var(--grey);font-weight:400;">/kg</span></div>
+            <div class="product-meta">📍 Sharma Agro · 3.7 km · ⭐ 4.2</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+            <div class="badge badge-in">● In Stock</div>
+            <div style="font-size:9px;background:var(--green);color:#000;padding:4px 8px;border-radius:8px;font-weight:600;">+ Cart</div>
+          </div>
+        </div>
+
+        <div class="product-item">
+          <div class="product-thumb" style="background:linear-gradient(135deg,#1a0e0a,#0d0706);">🍅</div>
+          <div class="product-info">
+            <div class="product-name">Organic Cherry Tomato</div>
+            <div class="product-price">₹80 <span style="font-size:9px;color:var(--grey);font-weight:400;">/kg</span></div>
+            <div class="product-meta">📍 Green Valley · 5.1 km · ⭐ 4.8</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+            <div class="badge badge-low">⚡ Low</div>
+            <div style="font-size:9px;background:var(--green);color:#000;padding:4px 8px;border-radius:8px;font-weight:600;">+ Cart</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item"><span class="nav-icon">🏠</span><span class="nav-lbl">Home</span></div>
+        <div class="nav-item active"><span class="nav-icon">⊞</span><span class="nav-lbl">Browse</span><div class="nav-dot"></div></div>
+        <div class="nav-item"><span class="nav-icon">🛒</span><span class="nav-lbl">Cart</span></div>
+        <div class="nav-item"><span class="nav-icon">🔔</span><span class="nav-lbl">Alerts</span></div>
+        <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-lbl">Profile</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     07. PRODUCT DETAIL
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">07 — Product Detail</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">▲ ◆ ▐▐ 🔋</span></div>
+    <div class="screen">
+      <div class="appbar">
+        <span class="appbar-back">‹</span>
+        <span class="appbar-title">Product Detail</span>
+        <span class="appbar-action">♡</span>
+      </div>
+      <div style="padding:0 14px 14px;overflow-y:auto;height:calc(100% - 44px - 56px);">
+        <!-- Product image -->
+        <div style="height:120px;border-radius:16px;background:linear-gradient(135deg,#1a2e0a,#0d1a06);display:flex;align-items:center;justify-content:center;font-size:60px;margin-bottom:12px;border:1px solid rgba(0,230,118,.1);">🍅</div>
+
+        <!-- Name + Badge -->
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
+          <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--white);">Fresh Tomatoes</div>
+          <div class="badge badge-in">● In Stock</div>
+        </div>
+        <div style="font-size:22px;font-weight:700;color:var(--green);margin-bottom:4px;">₹40 <span style="font-size:12px;color:var(--grey);font-weight:400;">/kg</span></div>
+        <div style="font-size:10px;color:var(--grey);margin-bottom:12px;">Min. order: 500g · Max: 20kg</div>
+
+        <!-- Store info -->
+        <div class="s-card mb10">
+          <div class="s-row">
+            <span style="font-size:16px;">🌾</span>
+            <div style="flex:1;">
+              <div style="font-size:12px;font-weight:600;color:var(--white);">Ramesh Organic Farm</div>
+              <div style="font-size:10px;color:var(--grey);">📍 Kothrud, Pune · 2.3 km away</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:10px;color:var(--amber);">⭐ 4.5</div>
+              <div style="font-size:9px;color:var(--greydim);">128 reviews</div>
+            </div>
+          </div>
+          <hr class="divider">
+          <div style="display:flex;gap:8px;font-size:10px;color:var(--grey);">
+            <span>🚗 Delivery available</span>
+            <span style="margin-left:auto;color:var(--teal);">📞 Call Seller</span>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="s-card mb10">
+          <div class="s-label">ABOUT</div>
+          <div style="font-size:11px;color:var(--grey);line-height:1.7;">Farm-fresh country tomatoes, grown without chemical pesticides. Harvested daily. Rich in flavour and nutrients. Perfect for everyday cooking.</div>
+        </div>
+
+        <!-- Delivery options -->
+        <div class="s-card mb12">
+          <div class="s-label">AVAILABILITY</div>
+          <div style="display:flex;gap:8px;">
+            <div style="flex:1;padding:8px;border-radius:10px;border:1px solid rgba(0,230,118,.4);background:rgba(0,230,118,.06);text-align:center;">
+              <div style="font-size:14px;margin-bottom:2px;">🚚</div>
+              <div style="font-size:9px;color:var(--green);font-weight:600;">Online Delivery</div>
+            </div>
+            <div style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--border);text-align:center;">
+              <div style="font-size:14px;margin-bottom:2px;">🏪</div>
+              <div style="font-size:9px;color:var(--grey);">Visit Store</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <div style="flex:1;padding:11px;border-radius:13px;border:1.5px solid var(--green);color:var(--green);font-size:11px;font-weight:600;text-align:center;">🛒 Add to Cart</div>
+          <div style="flex:1;padding:11px;border-radius:13px;background:var(--green);color:#000;font-size:11px;font-weight:600;text-align:center;box-shadow:0 4px 16px rgba(0,230,118,.3);">⚡ Buy Now</div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item"><span class="nav-icon">🏠</span><span class="nav-lbl">Home</span></div>
+        <div class="nav-item"><span class="nav-icon">⊞</span><span class="nav-lbl">Browse</span></div>
+        <div class="nav-item"><span class="nav-icon">🛒</span><span class="nav-lbl">Cart</span></div>
+        <div class="nav-item"><span class="nav-icon">🔔</span><span class="nav-lbl">Alerts</span></div>
+        <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-lbl">Profile</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     08. CART
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">08 — Cart</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">▲ ◆ ▐▐ 🔋</span></div>
+    <div class="screen">
+      <div class="appbar">
+        <span class="appbar-back">‹</span>
+        <span class="appbar-title">My Cart</span>
+        <span style="margin-left:auto;font-size:10px;color:var(--red);">Clear All</span>
+      </div>
+      <div style="padding:0 14px;overflow-y:auto;height:calc(100% - 44px - 56px);">
+
+        <div class="cart-item">
+          <div class="cart-thumb" style="background:linear-gradient(135deg,#1a2e0a,#0d1a06);">🍅</div>
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:600;color:var(--white);margin-bottom:2px;">Fresh Tomatoes</div>
+            <div style="font-size:10px;color:var(--grey);margin-bottom:2px;">Ramesh Farm</div>
+            <div style="font-size:13px;font-weight:700;color:var(--green);">₹80</div>
+          </div>
+          <div class="cart-qty">
+            <div class="qty-btn">−</div>
+            <div class="qty-val">2</div>
+            <div class="qty-btn">+</div>
+          </div>
+        </div>
+
+        <div class="cart-item">
+          <div class="cart-thumb" style="background:linear-gradient(135deg,#1e1a0d,#0f0d07);">🌾</div>
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:600;color:var(--white);margin-bottom:2px;">Basmati Rice</div>
+            <div style="font-size:10px;color:var(--grey);margin-bottom:2px;">Patel Kirana</div>
+            <div style="font-size:13px;font-weight:700;color:var(--green);">₹65</div>
+          </div>
+          <div class="cart-qty">
+            <div class="qty-btn">−</div>
+            <div class="qty-val">1</div>
+            <div class="qty-btn">+</div>
+          </div>
+        </div>
+
+        <div class="cart-item">
+          <div class="cart-thumb" style="background:linear-gradient(135deg,#1a0e2e,#0d0718);">🧅</div>
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:600;color:var(--white);margin-bottom:2px;">Red Onions</div>
+            <div style="font-size:10px;color:var(--grey);margin-bottom:2px;">Singh Store</div>
+            <div style="font-size:13px;font-weight:700;color:var(--green);">₹56</div>
+          </div>
+          <div class="cart-qty">
+            <div class="qty-btn">−</div>
+            <div class="qty-val">2</div>
+            <div class="qty-btn">+</div>
+          </div>
+        </div>
+
+        <!-- Promo code -->
+        <div class="s-field mb10" style="margin-top:4px;">
+          <span class="s-field-icon">🏷</span>
+          <span>Apply promo code</span>
+          <span style="margin-left:auto;font-size:10px;color:var(--green);font-weight:600;">APPLY</span>
+        </div>
+
+        <!-- Total -->
+        <div class="s-card">
+          <div class="s-row mb8">
+            <span style="font-size:11px;color:var(--grey);flex:1;">Subtotal (3 items)</span>
+            <span style="font-size:12px;color:var(--white);font-weight:600;">₹201</span>
+          </div>
+          <div class="s-row mb8">
+            <span style="font-size:11px;color:var(--grey);flex:1;">Delivery fee</span>
+            <span style="font-size:12px;color:var(--green);font-weight:600;">FREE</span>
+          </div>
+          <hr class="divider">
+          <div class="s-row">
+            <span style="font-size:12px;font-weight:600;color:var(--white);flex:1;">Total</span>
+            <span style="font-size:16px;font-weight:700;color:var(--green);">₹201</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checkout fixed -->
+      <div style="position:absolute;bottom:56px;left:0;right:0;padding:8px 14px;background:var(--bg);border-top:1px solid var(--border);">
+        <div class="s-btn" style="padding:12px;font-size:12px;">Proceed to Checkout →</div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item"><span class="nav-icon">🏠</span><span class="nav-lbl">Home</span></div>
+        <div class="nav-item"><span class="nav-icon">⊞</span><span class="nav-lbl">Browse</span></div>
+        <div class="nav-item active"><span class="nav-icon">🛒</span><span class="nav-lbl">Cart</span><div class="nav-dot"></div></div>
+        <div class="nav-item"><span class="nav-icon">🔔</span><span class="nav-lbl">Alerts</span></div>
+        <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-lbl">Profile</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     09. CHECKOUT
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">09 — Checkout</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">▲ ◆ ▐▐ 🔋</span></div>
+    <div class="screen">
+      <div class="appbar">
+        <span class="appbar-back">‹</span>
+        <span class="appbar-title">Checkout</span>
+      </div>
+      <div style="padding:0 14px 12px;overflow-y:auto;height:calc(100% - 44px);">
+        <div class="s-label" style="margin-top:4px;">DELIVERY ADDRESS</div>
+        <div class="s-card mb12">
+          <div class="s-row mb6">
+            <span style="font-size:14px;">🏠</span>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--white);">Priya Sharma</div>
+              <div style="font-size:10px;color:var(--grey);">42 Kothrud Society, Pune – 411038</div>
+            </div>
+          </div>
+          <div style="font-size:10px;color:var(--green);">+ Change Address</div>
+        </div>
+
+        <div class="s-label">DELIVERY METHOD</div>
+        <div class="delivery-opt selected">
+          <div class="radio on"></div>
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--white);">🚚 Online Delivery</div>
+            <div style="font-size:10px;color:var(--grey);">Delivered in 2–4 hours · FREE</div>
+          </div>
+          <div style="margin-left:auto;" class="conf-green" style="padding:3px 8px;">Free</div>
+        </div>
+        <div class="delivery-opt">
+          <div class="radio"></div>
+          <div>
+            <div style="font-size:12px;color:var(--grey);">🏪 Pickup from Store</div>
+            <div style="font-size:10px;color:var(--greydim);">Visit the store and collect</div>
+          </div>
+        </div>
+
+        <div class="s-label" style="margin-top:4px;">PAYMENT METHOD</div>
+        <div class="s-card mb8">
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <div style="flex:1;padding:8px;border-radius:10px;background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.4);text-align:center;font-size:10px;color:var(--green);font-weight:600;">📱 UPI</div>
+            <div style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--border);text-align:center;font-size:10px;color:var(--grey);">💳 Card</div>
+            <div style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--border);text-align:center;font-size:10px;color:var(--grey);">💰 COD</div>
+          </div>
+          <div class="s-field" style="margin-bottom:0;padding:9px 12px;">
+            <span style="font-size:12px;">📱</span>
+            <span style="font-size:11px;color:var(--white);">priya@upi</span>
+          </div>
+        </div>
+
+        <!-- Order summary -->
+        <div class="s-card mb12">
+          <div class="s-row">
+            <span style="font-size:11px;color:var(--grey);flex:1;">3 items · ₹201</span>
+            <span style="font-size:11px;color:var(--green);">View Items</span>
+          </div>
+        </div>
+
+        <div class="s-btn" style="padding:13px;font-size:12px;">🛒 Place Order · ₹201</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     10. ORDER SUCCESS
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">10 — Order Success</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">▲ ◆ ▐▐ 🔋</span></div>
+    <div class="screen" style="display:flex;align-items:center;justify-content:center;padding:24px;">
+      <div style="width:100%;text-align:center;">
+        <div style="position:absolute;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(0,230,118,.1) 0%,transparent 70%);top:40%;left:50%;transform:translate(-50%,-50%);"></div>
+        <div class="success-circle">✓</div>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--white);margin-bottom:6px;">Order Placed!</div>
+        <div style="font-size:11px;color:var(--grey);margin-bottom:4px;">Your order has been confirmed</div>
+        <div style="font-size:10px;color:var(--greydim);margin-bottom:20px;">ऑर्डर दिया गया है</div>
+
+        <div class="s-card" style="text-align:left;margin-bottom:12px;">
+          <div class="s-label">ORDER DETAILS</div>
+          <div class="s-row mb6">
+            <span style="font-size:11px;color:var(--grey);flex:1;">Order ID</span>
+            <span style="font-size:11px;color:var(--teal);font-weight:600;">#BO-2026-0483</span>
+          </div>
+          <div class="s-row mb6">
+            <span style="font-size:11px;color:var(--grey);flex:1;">Total Amount</span>
+            <span style="font-size:12px;color:var(--green);font-weight:700;">₹201</span>
+          </div>
+          <div class="s-row">
+            <span style="font-size:11px;color:var(--grey);flex:1;">Est. Delivery</span>
+            <span style="font-size:11px;color:var(--white);">Today, 2–4 hrs</span>
+          </div>
+        </div>
+
+        <div class="s-btn mb8" style="padding:12px;font-size:12px;">📦 Track Order</div>
+        <div class="s-btn s-btn-out" style="padding:11px;font-size:12px;">🏠 Back to Home</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     11. RETAILER DASHBOARD
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">11 — Retailer / Farmer Dashboard</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">▲ ◆ ▐▐ 🔋</span></div>
+    <div class="screen">
+      <!-- Home bar for retailer -->
+      <div class="home-bar">
+        <div class="home-bar-left">
+          <div class="home-bar-greeting">Namaste, Ramesh 🌾</div>
+          <div class="home-bar-loc" style="font-size:11px;">Ramesh Organic Farm</div>
+        </div>
+        <div class="home-bar-icons">
+          <div class="icon-btn">📊</div>
+          <div class="icon-btn">🔔<div class="notif-badge"></div></div>
+        </div>
+      </div>
+
+      <div style="padding:0 14px;overflow-y:auto;height:calc(100% - 52px - 56px);">
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-val s-green">14</div>
+            <div class="stat-lbl">Products</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val s-amber">5</div>
+            <div class="stat-lbl">Orders</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val s-teal">₹2.8k</div>
+            <div class="stat-lbl">Revenue</div>
+          </div>
+        </div>
+
+        <!-- Alert banner -->
+        <div class="info-banner warning mb10">
+          <span style="font-size:16px;">⚡</span>
+          <div style="flex:1;">
+            <div style="font-size:11px;font-weight:600;color:var(--amber);">3 Pending Orders</div>
+            <div style="font-size:9.5px;color:var(--grey);">Respond before 2:00 PM today</div>
+          </div>
+          <span style="font-size:10px;color:var(--amber);">View →</span>
+        </div>
+
+        <!-- Online toggle -->
+        <div class="toggle-row">
+          <span style="font-size:14px;">🟢</span>
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:600;color:var(--white);">Store Online</div>
+            <div style="font-size:10px;color:var(--grey);">Accepting orders now</div>
+          </div>
+          <div class="toggle"></div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="s-label" style="margin-top:4px;">QUICK ACTIONS</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <div style="flex:1;background:var(--card);border:1px solid rgba(0,230,118,.3);border-radius:14px;padding:12px;text-align:center;">
+            <div style="font-size:20px;margin-bottom:4px;">➕</div>
+            <div style="font-size:9px;color:var(--green);letter-spacing:.5px;">ADD PRODUCT</div>
+          </div>
+          <div style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center;">
+            <div style="font-size:20px;margin-bottom:4px;">📦</div>
+            <div style="font-size:9px;color:var(--grey);letter-spacing:.5px;">ORDERS</div>
+          </div>
+          <div style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center;">
+            <div style="font-size:20px;margin-bottom:4px;">📊</div>
+            <div style="font-size:9px;color:var(--grey);letter-spacing:.5px;">ANALYTICS</div>
+          </div>
+        </div>
+
+        <!-- Recent orders -->
+        <div class="s-label">RECENT ORDERS</div>
+        <div class="order-item">
+          <div class="s-row mb6">
+            <span style="font-size:11px;font-weight:600;color:var(--white);flex:1;">#BO-0481</span>
+            <div class="badge badge-low">Pending</div>
+          </div>
+          <div style="font-size:10px;color:var(--grey);">3 items · ₹145 · Priya S.</div>
+        </div>
+        <div class="order-item">
+          <div class="s-row mb6">
+            <span style="font-size:11px;font-weight:600;color:var(--white);flex:1;">#BO-0479</span>
+            <div class="badge badge-in">Delivered</div>
+          </div>
+          <div style="font-size:10px;color:var(--grey);">1 item · ₹80 · Suresh K.</div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item active"><span class="nav-icon">🏠</span><span class="nav-lbl">Home</span><div class="nav-dot"></div></div>
+        <div class="nav-item"><span class="nav-icon">📦</span><span class="nav-lbl">Orders</span></div>
+        <div class="nav-item"><span class="nav-icon">➕</span><span class="nav-lbl">Add</span></div>
+        <div class="nav-item"><span class="nav-icon">📊</span><span class="nav-lbl">Stats</span></div>
+        <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-lbl">Profile</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     12. ADD PRODUCT
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">12 — Add Product</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">▲ ◆ ▐▐ 🔋</span></div>
+    <div class="screen">
+      <div class="appbar">
+        <span class="appbar-back">‹</span>
+        <span class="appbar-title">Add Product</span>
+      </div>
+      <div style="padding:0 14px 14px;overflow-y:auto;height:calc(100% - 44px);">
+        <!-- Image upload -->
+        <div style="border:1.5px dashed var(--border);border-radius:16px;height:90px;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;background:var(--card);">
+          <span style="font-size:24px;opacity:.5;">📷</span>
+          <div>
+            <div style="font-size:11px;color:var(--grey);">Tap to add product photo</div>
+            <div style="font-size:9.5px;color:var(--greydim);">JPG or PNG · Max 5MB</div>
+          </div>
+        </div>
+
+        <div class="s-label">PRODUCT NAME</div>
+        <div class="s-field s-field-active mb10">
+          <span class="s-field-icon">🛒</span>
+          <span style="color:var(--white);">Fresh Tomatoes</span>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <div style="flex:1;">
+            <div class="s-label">CATEGORY</div>
+            <div class="s-field" style="margin-bottom:0;">
+              <span class="s-field-icon">📂</span>
+              <span>Vegetables</span>
+              <span style="margin-left:auto;">▾</span>
+            </div>
+          </div>
+          <div style="flex:1;">
+            <div class="s-label">UNIT</div>
+            <div class="s-field" style="margin-bottom:0;">
+              <span class="s-field-icon">⚖</span>
+              <span>kg</span>
+              <span style="margin-left:auto;">▾</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <div style="flex:1;">
+            <div class="s-label">PRICE (₹)</div>
+            <div class="s-field" style="margin-bottom:0;">
+              <span style="font-size:13px;color:var(--green);">₹</span>
+              <span style="color:var(--white);">40.00</span>
+            </div>
+          </div>
+          <div style="flex:1;">
+            <div class="s-label">STOCK (kg)</div>
+            <div class="s-field" style="margin-bottom:0;">
+              <span class="s-field-icon">📦</span>
+              <span style="color:var(--white);">50</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="s-label">DESCRIPTION</div>
+        <div style="background:var(--cardhi);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:11px;color:var(--grey);line-height:1.6;margin-bottom:10px;min-height:50px;">Farm-fresh country tomatoes…</div>
+
+        <div class="s-label">SELLING OPTIONS</div>
+        <div class="toggle-row">
+          <span style="font-size:13px;">🚚</span>
+          <span style="font-size:11px;color:var(--white);flex:1;">Online Delivery</span>
+          <div class="toggle"></div>
+        </div>
+        <div class="toggle-row">
+          <span style="font-size:13px;">🏪</span>
+          <span style="font-size:11px;color:var(--white);flex:1;">In-Store Pickup</span>
+          <div class="toggle"></div>
+        </div>
+
+        <div class="s-btn" style="margin-top:8px;padding:13px;font-size:12px;">✓ Add Product</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     13. MANAGE ORDERS (Retailer)
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">13 — Manage Orders</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">▲ ◆ ▐▐ 🔋</span></div>
+    <div class="screen">
+      <div class="appbar">
+        <span class="appbar-back">‹</span>
+        <span class="appbar-title">Orders</span>
+        <span class="appbar-action">↻</span>
+      </div>
+
+      <!-- Tabs -->
+      <div style="display:flex;padding:0 14px;border-bottom:1px solid var(--border);gap:16px;">
+        <div style="font-size:11px;color:var(--green);border-bottom:2px solid var(--green);padding-bottom:8px;font-weight:600;">All (8)</div>
+        <div style="font-size:11px;color:var(--greydim);padding-bottom:8px;">Pending (3)</div>
+        <div style="font-size:11px;color:var(--greydim);padding-bottom:8px;">Accepted (2)</div>
+        <div style="font-size:11px;color:var(--greydim);padding-bottom:8px;">Done (3)</div>
+      </div>
+
+      <div style="padding:10px 14px;overflow-y:auto;height:calc(100% - 44px - 36px - 56px);">
+        <div class="order-item">
+          <div class="s-row mb8">
+            <div style="font-size:12px;font-weight:600;color:var(--white);flex:1;">#BO-0481</div>
+            <div class="badge badge-low">● Pending</div>
+          </div>
+          <div style="font-size:10px;color:var(--grey);margin-bottom:8px;">🍅 Tomatoes ×2kg · 🌾 Rice ×1kg · ₹145</div>
+          <div style="font-size:10px;color:var(--greydim);margin-bottom:10px;">👤 Priya S. · 📱 Delivery · 12:30 PM</div>
+          <div style="display:flex;gap:8px;">
+            <div style="flex:1;padding:7px;border-radius:10px;border:1px solid rgba(255,23,68,.3);background:rgba(255,23,68,.08);text-align:center;font-size:10px;color:var(--red);">✕ Reject</div>
+            <div style="flex:1;padding:7px;border-radius:10px;background:var(--green);text-align:center;font-size:10px;color:#000;font-weight:600;">✓ Accept</div>
+          </div>
+        </div>
+
+        <div class="order-item">
+          <div class="s-row mb8">
+            <div style="font-size:12px;font-weight:600;color:var(--white);flex:1;">#BO-0479</div>
+            <div class="badge badge-in">● Delivered</div>
+          </div>
+          <div style="font-size:10px;color:var(--grey);margin-bottom:6px;">🌾 Rice ×1kg · ₹65</div>
+          <div style="font-size:10px;color:var(--greydim);">👤 Suresh K. · 🏪 Pickup · 11:00 AM</div>
+        </div>
+
+        <div class="order-item">
+          <div class="s-row mb8">
+            <div style="font-size:12px;font-weight:600;color:var(--white);flex:1;">#BO-0478</div>
+            <div class="badge badge-low">● Pending</div>
+          </div>
+          <div style="font-size:10px;color:var(--grey);margin-bottom:8px;">🧅 Onions ×3kg · ₹84</div>
+          <div style="font-size:10px;color:var(--greydim);margin-bottom:10px;">👤 Meena P. · 📱 Delivery · 10:15 AM</div>
+          <div style="display:flex;gap:8px;">
+            <div style="flex:1;padding:7px;border-radius:10px;border:1px solid rgba(255,23,68,.3);background:rgba(255,23,68,.08);text-align:center;font-size:10px;color:var(--red);">✕ Reject</div>
+            <div style="flex:1;padding:7px;border-radius:10px;background:var(--green);text-align:center;font-size:10px;color:#000;font-weight:600;">✓ Accept</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item"><span class="nav-icon">🏠</span><span class="nav-lbl">Home</span></div>
+        <div class="nav-item active"><span class="nav-icon">📦</span><span class="nav-lbl">Orders</span><div class="nav-dot"></div></div>
+        <div class="nav-item"><span class="nav-icon">➕</span><span class="nav-lbl">Add</span></div>
+        <div class="nav-item"><span class="nav-icon">📊</span><span class="nav-lbl">Stats</span></div>
+        <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-lbl">Profile</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     14. NOTIFICATIONS
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">14 — Notifications</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">▲ ◆ ▐▐ 🔋</span></div>
+    <div class="screen">
+      <div class="appbar">
+        <span class="appbar-back">‹</span>
+        <span class="appbar-title">Notifications</span>
+        <span style="margin-left:auto;font-size:10px;color:var(--green);">Mark all read</span>
+      </div>
+
+      <div style="display:flex;padding:0 14px 8px;gap:8px;">
+        <div style="font-size:10px;background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.4);color:var(--green);padding:4px 12px;border-radius:20px;">All</div>
+        <div style="font-size:10px;color:var(--greydim);padding:4px 12px;border:1px solid var(--border);border-radius:20px;background:var(--card);">Unread (4)</div>
+      </div>
+
+      <div style="padding:0 14px;overflow-y:auto;height:calc(100% - 44px - 36px - 56px);">
+        <!-- Unread notification -->
+        <div class="notif-item" style="border-color:rgba(0,230,118,.2);">
+          <div class="notif-icon" style="background:rgba(0,230,118,.1);">🛒</div>
+          <div style="flex:1;">
+            <div style="font-size:11px;font-weight:600;color:var(--white);margin-bottom:3px;">Order Confirmed!</div>
+            <div style="font-size:10px;color:var(--grey);line-height:1.5;">Your order #BO-0483 from Ramesh Farm is confirmed. Est. delivery: 2-4 hrs</div>
+            <div style="font-size:9px;color:var(--greydim);margin-top:4px;">2 min ago</div>
+          </div>
+          <div class="notif-unread"></div>
+        </div>
+
+        <div class="notif-item" style="border-color:rgba(255,215,64,.2);">
+          <div class="notif-icon" style="background:rgba(255,215,64,.1);">⚡</div>
+          <div style="flex:1;">
+            <div style="font-size:11px;font-weight:600;color:var(--white);margin-bottom:3px;">Low Stock Alert</div>
+            <div style="font-size:10px;color:var(--grey);line-height:1.5;">Red Onions at Singh Store – only 5kg left! Order soon</div>
+            <div style="font-size:9px;color:var(--greydim);margin-top:4px;">18 min ago</div>
+          </div>
+          <div class="notif-unread"></div>
+        </div>
+
+        <div class="notif-item" style="border-color:rgba(100,255,218,.15);">
+          <div class="notif-icon" style="background:rgba(100,255,218,.1);">🎉</div>
+          <div style="flex:1;">
+            <div style="font-size:11px;font-weight:600;color:var(--white);margin-bottom:3px;">Fresh Harvest Sale!</div>
+            <div style="font-size:10px;color:var(--grey);line-height:1.5;">30% off on all vegetables today only. Shop before 6 PM</div>
+            <div style="font-size:9px;color:var(--greydim);margin-top:4px;">1 hr ago</div>
+          </div>
+          <div class="notif-unread"></div>
+        </div>
+
+        <!-- Read notifications -->
+        <div class="notif-item" style="opacity:.65;">
+          <div class="notif-icon" style="background:var(--cardhi);">📦</div>
+          <div style="flex:1;">
+            <div style="font-size:11px;font-weight:600;color:var(--white);margin-bottom:3px;">Order Delivered</div>
+            <div style="font-size:10px;color:var(--grey);">#BO-0479 was delivered successfully</div>
+            <div style="font-size:9px;color:var(--greydim);margin-top:4px;">Yesterday</div>
+          </div>
+        </div>
+
+        <div class="notif-item" style="opacity:.65;">
+          <div class="notif-icon" style="background:var(--cardhi);">🌾</div>
+          <div style="flex:1;">
+            <div style="font-size:11px;font-weight:600;color:var(--white);margin-bottom:3px;">New Farmer Listed</div>
+            <div style="font-size:10px;color:var(--grey);">Sharma Agro joined near you with fresh wheat &amp; maize</div>
+            <div style="font-size:9px;color:var(--greydim);margin-top:4px;">2 days ago</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item"><span class="nav-icon">🏠</span><span class="nav-lbl">Home</span></div>
+        <div class="nav-item"><span class="nav-icon">⊞</span><span class="nav-lbl">Browse</span></div>
+        <div class="nav-item"><span class="nav-icon">🛒</span><span class="nav-lbl">Cart</span></div>
+        <div class="nav-item active"><span class="nav-icon">🔔</span><span class="nav-lbl">Alerts</span><div class="nav-dot"></div></div>
+        <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-lbl">Profile</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     15. PROFILE
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">15 — Profile</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">▲ ◆ ▐▐ 🔋</span></div>
+    <div class="screen">
+      <div class="appbar">
+        <span class="appbar-back">‹</span>
+        <span class="appbar-title">Profile</span>
+        <span class="appbar-action">✏</span>
+      </div>
+      <div style="padding:10px 16px;overflow-y:auto;height:calc(100% - 44px - 56px);">
+        <div style="text-align:center;margin-bottom:16px;">
+          <div class="avatar" style="width:60px;height:60px;font-size:22px;">P</div>
+          <div style="font-size:13px;font-weight:600;color:var(--white);margin-top:8px;">Priya Sharma</div>
+          <div style="font-size:10px;color:var(--grey);">priya@gmail.com · 📱 98765 43210</div>
+          <div style="margin-top:6px;" class="badge badge-in">✓ Customer</div>
+        </div>
+
+        <!-- Language switcher -->
+        <div class="s-label">LANGUAGE / भाषा</div>
+        <div class="s-card mb12">
+          <div class="s-row">
+            <span style="font-size:16px;">🌐</span>
+            <span style="font-size:12px;color:var(--white);flex:1;">App Language</span>
+            <span style="font-size:11px;color:var(--green);font-weight:600;">English ▾</span>
+          </div>
+          <hr class="divider">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <div class="badge badge-in" style="font-size:9px;cursor:pointer;">English</div>
+            <div style="padding:2px 8px;border-radius:20px;font-size:9px;border:1px solid var(--border);color:var(--grey);cursor:pointer;">हिंदी</div>
+            <div style="padding:2px 8px;border-radius:20px;font-size:9px;border:1px solid var(--border);color:var(--grey);cursor:pointer;">मराठी</div>
+            <div style="padding:2px 8px;border-radius:20px;font-size:9px;border:1px solid var(--border);color:var(--grey);cursor:pointer;">বাংলা</div>
+            <div style="padding:2px 8px;border-radius:20px;font-size:9px;border:1px solid var(--border);color:var(--grey);cursor:pointer;">தமிழ்</div>
+          </div>
+        </div>
+
+        <div class="s-label">ACCOUNT</div>
+        <div class="s-card mb8"><div class="s-row"><span style="font-size:14px;">📦</span><span style="font-size:12px;color:var(--white);flex:1;">My Orders</span><span class="s-dim">›</span></div></div>
+        <div class="s-card mb8"><div class="s-row"><span style="font-size:14px;">❤</span><span style="font-size:12px;color:var(--white);flex:1;">Saved Products</span><span class="s-dim">›</span></div></div>
+        <div class="s-card mb8"><div class="s-row"><span style="font-size:14px;">📍</span><span style="font-size:12px;color:var(--white);flex:1;">Addresses</span><span class="s-dim">›</span></div></div>
+        <div class="s-card mb16"><div class="s-row"><span style="font-size:14px;">⚙</span><span style="font-size:12px;color:var(--white);flex:1;">Settings</span><span class="s-dim">›</span></div></div>
+
+        <div class="s-btn s-btn-red" style="font-size:12px;padding:11px;">⎋ Sign Out</div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item"><span class="nav-icon">🏠</span><span class="nav-lbl">Home</span></div>
+        <div class="nav-item"><span class="nav-icon">⊞</span><span class="nav-lbl">Browse</span></div>
+        <div class="nav-item"><span class="nav-icon">🛒</span><span class="nav-lbl">Cart</span></div>
+        <div class="nav-item"><span class="nav-icon">🔔</span><span class="nav-lbl">Alerts</span></div>
+        <div class="nav-item active"><span class="nav-icon">👤</span><span class="nav-lbl">Profile</span><div class="nav-dot"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     16. EMPTY STATE
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">16 — Empty State</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">▲ ◆ ▐▐ 🔋</span></div>
+    <div class="screen">
+      <div class="appbar">
+        <span class="appbar-back">‹</span>
+        <div style="flex:1;background:var(--cardhi);border:1px solid var(--border);border-radius:12px;padding:7px 12px;display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;">🔍</span>
+          <span style="font-size:12px;color:var(--grey);">dragon fruit</span>
+        </div>
+      </div>
+      <div style="height:calc(100% - 44px - 56px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;">
+        <div style="font-size:48px;opacity:.25;margin-bottom:16px;">🔍</div>
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--white);margin-bottom:6px;">No Products Found</div>
+        <div style="font-size:11px;color:var(--grey);margin-bottom:4px;">No results for "dragon fruit"</div>
+        <div style="font-size:10px;color:var(--greydim);margin-bottom:20px;">कोई उत्पाद नहीं मिला</div>
+        <div style="font-size:10px;color:var(--grey);line-height:1.7;margin-bottom:20px;">Try a different search term or remove some filters to see more results</div>
+        <div style="width:160px;" class="s-btn" style="padding:11px;font-size:12px;">✕ Clear Filters</div>
+        <div style="width:160px;margin-top:8px;" class="s-btn s-btn-out" style="padding:11px;font-size:12px;">🏠 Browse All</div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item"><span class="nav-icon">🏠</span><span class="nav-lbl">Home</span></div>
+        <div class="nav-item active"><span class="nav-icon">⊞</span><span class="nav-lbl">Browse</span><div class="nav-dot"></div></div>
+        <div class="nav-item"><span class="nav-icon">🛒</span><span class="nav-lbl">Cart</span></div>
+        <div class="nav-item"><span class="nav-icon">🔔</span><span class="nav-lbl">Alerts</span></div>
+        <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-lbl">Profile</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     17. LOADING / SKELETON STATE
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">17 — Loading (Skeleton)</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">▲ ◆ ▐▐ 🔋</span></div>
+    <div class="screen">
+      <div class="home-bar" style="opacity:.5;">
+        <div class="home-bar-left">
+          <div class="skel" style="width:120px;height:9px;margin-bottom:5px;"></div>
+          <div class="skel" style="width:80px;height:11px;"></div>
+        </div>
+        <div class="home-bar-icons">
+          <div class="skel" style="width:32px;height:32px;border-radius:10px;"></div>
+          <div class="skel" style="width:32px;height:32px;border-radius:10px;"></div>
+        </div>
+      </div>
+      <div style="padding:0 14px;height:calc(100% - 52px - 56px);overflow:hidden;">
+        <!-- Skeleton search -->
+        <div class="skel" style="width:100%;height:38px;border-radius:14px;margin-bottom:12px;"></div>
+        <!-- Skeleton category chips -->
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <div class="skel" style="width:60px;height:28px;border-radius:20px;flex-shrink:0;"></div>
+          <div class="skel" style="width:70px;height:28px;border-radius:20px;flex-shrink:0;"></div>
+          <div class="skel" style="width:55px;height:28px;border-radius:20px;flex-shrink:0;"></div>
+          <div class="skel" style="width:65px;height:28px;border-radius:20px;flex-shrink:0;"></div>
+        </div>
+        <!-- Skeleton promo -->
+        <div class="skel" style="width:100%;height:60px;border-radius:16px;margin-bottom:12px;"></div>
+        <!-- Skeleton label -->
+        <div class="skel" style="width:130px;height:9px;margin-bottom:12px;"></div>
+        <!-- Skeleton product cards -->
+        <div class="skel-card" style="height:72px;">
+          <div class="skel" style="width:56px;height:56px;border-radius:12px;flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div class="skel" style="width:80%;height:11px;margin-bottom:8px;"></div>
+            <div class="skel" style="width:50%;height:14px;margin-bottom:8px;"></div>
+            <div class="skel" style="width:65%;height:9px;"></div>
+          </div>
+        </div>
+        <div class="skel-card" style="height:72px;">
+          <div class="skel" style="width:56px;height:56px;border-radius:12px;flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div class="skel" style="width:70%;height:11px;margin-bottom:8px;"></div>
+            <div class="skel" style="width:45%;height:14px;margin-bottom:8px;"></div>
+            <div class="skel" style="width:60%;height:9px;"></div>
+          </div>
+        </div>
+        <div class="skel-card" style="height:72px;">
+          <div class="skel" style="width:56px;height:56px;border-radius:12px;flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div class="skel" style="width:75%;height:11px;margin-bottom:8px;"></div>
+            <div class="skel" style="width:40%;height:14px;margin-bottom:8px;"></div>
+            <div class="skel" style="width:55%;height:9px;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav" style="opacity:.5;">
+        <div class="nav-item"><span class="nav-icon">🏠</span><span class="nav-lbl">Home</span></div>
+        <div class="nav-item"><span class="nav-icon">⊞</span><span class="nav-lbl">Browse</span></div>
+        <div class="nav-item"><span class="nav-icon">🛒</span><span class="nav-lbl">Cart</span></div>
+        <div class="nav-item"><span class="nav-icon">🔔</span><span class="nav-lbl">Alerts</span></div>
+        <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-lbl">Profile</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     18. ERROR STATE
+══════════════════════════════════════════════════════ -->
+<div class="screen-wrap">
+  <div class="screen-label">18 — Error State</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">▲ ◆ ▐▐ 🔋</span></div>
+    <div class="screen">
+      <div class="appbar" style="opacity:.4;">
+        <span class="appbar-back">‹</span>
+        <span class="appbar-title">Browse</span>
+      </div>
+      <div style="height:calc(100% - 44px - 56px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;">
+        <!-- Error banner -->
+        <div style="background:rgba(255,23,68,.08);border:1px solid rgba(255,23,68,.3);border-radius:14px;padding:14px 16px;width:100%;display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+          <span style="font-size:18px;">⚠</span>
+          <div style="flex:1;text-align:left;">
+            <div style="font-size:12px;font-weight:600;color:var(--red);">Connection Error</div>
+            <div style="font-size:10px;color:var(--grey);">Could not connect to the server</div>
+          </div>
+        </div>
+        <div style="font-size:44px;opacity:.25;margin-bottom:16px;">📡</div>
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--white);margin-bottom:6px;">No Connection</div>
+        <div style="font-size:11px;color:var(--grey);margin-bottom:4px;">Check your internet and try again</div>
+        <div style="font-size:10px;color:var(--greydim);margin-bottom:24px;">इंटरनेट कनेक्शन जांचें</div>
+        <div style="width:160px;" class="s-btn" style="padding:12px;font-size:12px;">↻ Retry</div>
+        <div style="font-size:10px;color:var(--greydim);margin-top:12px;">Showing cached data below</div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item"><span class="nav-icon">🏠</span><span class="nav-lbl">Home</span></div>
+        <div class="nav-item"><span class="nav-icon">⊞</span><span class="nav-lbl">Browse</span></div>
+        <div class="nav-item"><span class="nav-icon">🛒</span><span class="nav-lbl">Cart</span></div>
+        <div class="nav-item"><span class="nav-icon">🔔</span><span class="nav-lbl">Alerts</span></div>
+        <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-lbl">Profile</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+</div><!-- /screens-grid -->
+
+<footer class="page-footer">
+  <p>Bazar Online · Flutter 3.x · Multi-Language · Android &amp; iOS · UI Reference v1.0</p>
+</footer>
+</body>
+</html>
